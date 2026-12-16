@@ -23,10 +23,7 @@ void main() {
     });
 
     test('melakukan trim sebelum masking', () {
-      expect(
-        maskApiKey('  test-api-key-1234567890abcdef  '),
-        '••••••cdef',
-      );
+      expect(maskApiKey('  test-api-key-1234567890abcdef  '), '••••••cdef');
     });
   });
 }

@@ -19,9 +19,7 @@ final saveAiApiKeyProvider = Provider<SaveAiApiKey>((ref) {
 });
 
 final aiChatRepositoryProvider = Provider<AiChatRepository>((ref) {
-  return GeminiChatRepositoryImpl(
-    ref.watch(aiKeyRepositoryProvider),
-  );
+  return GeminiChatRepositoryImpl(ref.watch(aiKeyRepositoryProvider));
 });
 
 final askCampusAssistantProvider = Provider<AskCampusAssistant>((ref) {

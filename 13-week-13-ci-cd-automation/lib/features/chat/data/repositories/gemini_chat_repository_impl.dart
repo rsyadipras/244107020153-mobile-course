@@ -13,11 +13,11 @@ class GeminiChatRepositoryImpl implements AiChatRepository {
     this._keyRepository, {
     http.Client? client,
     String? endpoint,
-  })  : _client = client ?? http.Client(),
-        _endpoint =
-            endpoint ??
-            'https://generativelanguage.googleapis.com/v1beta/models/'
-                'gemini-1.5-flash:generateContent';
+  }) : _client = client ?? http.Client(),
+       _endpoint =
+           endpoint ??
+           'https://generativelanguage.googleapis.com/v1beta/models/'
+               'gemini-1.5-flash:generateContent';
 
   final AiKeyRepository _keyRepository;
   final http.Client _client;

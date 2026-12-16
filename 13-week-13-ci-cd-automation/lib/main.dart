@@ -74,7 +74,10 @@ class _MyAppState extends State<MyApp> {
           builder: (_, state) =>
               AnnouncementPage(id: state.pathParameters['id'] ?? ''),
         ),
-        GoRoute(path: AppRoutes.chat, builder: (context, state) => const ChatPage()),
+        GoRoute(
+          path: AppRoutes.chat,
+          builder: (context, state) => const ChatPage(),
+        ),
         GoRoute(
           path: AppRoutes.aiSettings,
           builder: (context, state) => const AiSettingsPage(),

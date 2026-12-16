@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -115,13 +115,9 @@ class _AnnouncementCard extends StatelessWidget {
       child: ListTile(
         leading: const Icon(Icons.notifications_active_outlined),
         title: Text(item.title),
-        subtitle: Text(
-          '${item.body}\n${formatDate(item.publishedAt)}',
-        ),
+        subtitle: Text('${item.body}\n${formatDate(item.publishedAt)}'),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.go(
-          AppRoutes.announcement('${item.id ?? 1}'),
-        ),
+        onTap: () => context.go(AppRoutes.announcement('${item.id ?? 1}')),
       ),
     );
   }

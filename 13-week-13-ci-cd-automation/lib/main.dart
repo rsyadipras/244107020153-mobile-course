@@ -48,7 +48,7 @@ class _MyAppState extends State<MyApp> {
     _routerRefresh = _AuthRouterRefresh();
     widget.container.listen<AsyncValue<bool>>(
       authStateProvider,
-      (_, __) => _routerRefresh.notify(),
+      (previous, next) => _routerRefresh.notify(),
     );
     _router = GoRouter(
       refreshListenable: _routerRefresh,
@@ -74,10 +74,10 @@ class _MyAppState extends State<MyApp> {
           builder: (_, state) =>
               AnnouncementPage(id: state.pathParameters['id'] ?? ''),
         ),
-        GoRoute(path: AppRoutes.chat, builder: (_, __) => const ChatPage()),
+        GoRoute(path: AppRoutes.chat, builder: (context, state) => const ChatPage()),
         GoRoute(
           path: AppRoutes.aiSettings,
-          builder: (_, __) => const AiSettingsPage(),
+          builder: (context, state) => const AiSettingsPage(),
         ),
       ],
     );

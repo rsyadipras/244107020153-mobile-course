@@ -9,12 +9,11 @@ import '../../domain/repositories/ai_chat_repository.dart';
 import '../../domain/repositories/ai_key_repository.dart';
 
 class GeminiChatRepositoryImpl implements AiChatRepository {
-  GeminiChatRepositoryImpl({
-    required AiKeyRepository keyRepository,
+  GeminiChatRepositoryImpl(
+    this._keyRepository, {
     http.Client? client,
     String? endpoint,
-  })  : _keyRepository = keyRepository,
-        _client = client ?? http.Client(),
+  })  : _client = client ?? http.Client(),
         _endpoint =
             endpoint ??
             'https://generativelanguage.googleapis.com/v1beta/models/'

@@ -77,22 +77,21 @@ Setelah menyelesaikan codelab ini, mahasiswa mampu:
 | `dart format` | Rapi | `dart format --output=none --set-exit-if-changed .` exit 0 |
 | `flutter test` | Hijau | 11 test lulus |
 | Commit kecil & jelas | Selesai (lokal) | `cc95be8`, `9d7348c` |
-| Issue + PR kecil | Menunggu push ke GitHub | Branch lokal `feat/login-validation` |
-| Review sejawat | Menunggu review pasangan | Lihat `docs/review-checklist.md` |
-| CI workflow | Siap | `.github/workflows/ci.yml` |
-| README + screenshot + cara jalan | Sebagian | Screenshot menunggu pengguna |
+| Issue + PR kecil | Selesai | Issue #1, PR #2 merged ke `develop` |
+| Review sejawat | Belum dilakukan | PR di-merge mandiri; review awal AI terdokumentasi |
+| CI workflow | Hijau | `.github/workflows/ci.yml`, bukti `screenshots/ci-action.png` |
+| README + screenshot + cara jalan | Sebagian | Screenshot analyze/test, issue, CI tersedia; screenshot aplikasi pending |
 
 ## Peta Issue dan PR
 
-| Item | Status | Keterangan |
+| Item | Status | Tautan |
 | --- | --- | --- |
-| Issue validasi login | Belum dibuat di GitHub | Teks issue tersedia di `docs/review-checklist.md` |
-| PR `feat/login-validation` | Belum dibuat di GitHub | Branch lokal siap, commit `9d7348c` |
-| Target merge | `develop` | `main` tidak disentuh langsung |
-| CI | Pull request trigger | `.github/workflows/ci.yml` |
+| Issue validasi login | Dibuat (open, perlu ditutup manual) | https://github.com/rsyadipras/244107020153-mobile-course/issues/1 |
+| PR `feat/login-validation` | Merged ke `develop` (`8f789aa`) | https://github.com/rsyadipras/244107020153-mobile-course/pull/2 |
+| CI | Hijau pada PR #2 | `.github/workflows/ci.yml` |
 
-> Setelah pengguna push dan membuat issue/PR di GitHub, tautan aktual issue dan
-> PR dicatat di bagian ini serta di `docs/review-checklist.md`.
+> Issue #1 belum tertutup otomatis meski PR memuat `Closes #1`; tutup manual di
+> GitHub setelah verifikasi.
 
 ## Fitur Utama
 
@@ -250,16 +249,36 @@ flutter test
 
 ## Hasil dan Bukti
 
-> **Menunggu screenshot pengguna.** Sesuai aturan, bukti berikut harus diambil
-> sendiri oleh pengguna (tidak dibuat-buat oleh AI):
->
-> - `screenshots/machine-checks.png` — terminal hasil format, analyze, test.
-> - `screenshots/issue.png` — halaman issue GitHub.
-> - `screenshots/pr-review.png` — halaman PR beserta review/approval.
-> - `screenshots/ci-actions.png` — workflow CI hijau di tab Actions.
-> - `screenshots/app-login-validation.png` — pesan validasi email di aplikasi.
+### Pemeriksaan mesin
 
-Setelah file bukti tersedia, gambar akan ditampilkan di bagian ini.
+<p align="center">
+  <img src="screenshots/flutter-analyze-test.png" width="80%" alt="Hasil flutter analyze dan flutter test">
+  <br>
+  <i>Hasil <code>flutter analyze</code> (No issues found) dan <code>flutter test</code> (All tests passed).</i>
+</p>
+
+### Issue dan Pull Request
+
+<p align="center">
+  <img src="screenshots/issue.png" width="80%" alt="Issue #1 validasi login">
+  <br>
+  <i>Issue #1: Validasi email dan password login belum terpusat di use case.</i>
+</p>
+
+### CI GitHub Actions
+
+<p align="center">
+  <img src="screenshots/ci-action.png" width="80%" alt="CI hijau pada PR #2">
+  <br>
+  <i>Workflow <code>ci / verify (pull_request)</code> hijau pada PR #2.</i>
+</p>
+
+> **Masih menunggu screenshot pengguna:**
+>
+> - `screenshots/app-login-validation.png` — pesan validasi email
+>   (`Masukkan email yang valid`) pada aplikasi yang berjalan.
+> - `screenshots/pr-review.png` — hanya jika ada review sejawat manusia;
+>   saat ini PR #2 di-merge mandiri sehingga bukti ini belum ada.
 
 ## Kendala dan Solusi
 
@@ -282,8 +301,10 @@ Setelah file bukti tersedia, gambar akan ditampilkan di bagian ini.
 - [x] `flutter test` hijau.
 - [x] Tabel usulan AI vs keputusan final terdokumentasi di `docs/`.
 - [x] CI workflow tersedia.
-- [ ] Issue + PR kecil di-merge via review sejawat (menunggu aksi di GitHub).
-- [ ] Screenshot bukti tersedia.
+- [x] Issue + PR kecil dibuat dan PR #2 di-merge ke `develop`.
+- [x] CI hijau dan screenshot analyze/test, issue, CI tersedia.
+- [ ] Review sejawat manusia dilakukan (belum; PR di-merge mandiri).
+- [ ] Screenshot aplikasi (`app-login-validation.png`) tersedia.
 
 ## Refleksi
 

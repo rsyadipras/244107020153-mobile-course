@@ -92,7 +92,7 @@ Closes #<nomor-issue>
 > **Isi:** Validasi saat ini ada di UI dan repository; perlu dipusatkan di
 > `Login` use case agar dapat diuji dan konsisten.
 
-## 4. Review Sejawat / Review Awal
+## 4. Review Awal
 
 Review awal AI (5 temuan, verifikasi, keputusan) ada di
 [`ai-review-vs-keputusan.md`](ai-review-vs-keputusan.md). Ringkasan:
@@ -103,10 +103,9 @@ Review awal AI (5 temuan, verifikasi, keputusan) ada di
 - 1 saran keterbacaan/UX: pesan error `Gagal memuat: $err`.
 
 > **Status review sejawat manusia:** belum dilakukan karena repo ini dikerjakan
-> mandiri. Pengguna perlu meminta teman/pasangan untuk review PR di GitHub
-> (minimal 2 temuan kebenaran, 1 arsitektur, 1 test, 1 saran keterbacaan, lalu
-> keputusan Approve/Request changes). Screenshot review disimpan di
-> `screenshots/pr-review.png`.
+> mandiri. PR #2 di-merge langsung oleh pemilik repo tanpa review pasangan.
+> Yang terdokumentasi adalah review awal AI yang sudah diverifikasi di
+> [`ai-review-vs-keputusan.md`](ai-review-vs-keputusan.md).
 
 ## 5. Pemeriksaan Mesin
 
@@ -131,16 +130,23 @@ Dijalankan dari `08-week-8-mid-project-review` pada branch
 - [x] Commit kecil dengan pesan konvensional (`feat(auth): ...`).
 - [x] CI workflow siap di `.github/workflows/ci.yml`.
 - [x] README Minggu 8 memuat status, cara menjalankan, dan hasil.
-- [ ] Issue dan PR kecil dibuat di GitHub (menunggu push + aksi pengguna).
-- [ ] PR di-merge via review sejawat (menunggu review pasangan).
-- [ ] Screenshot bukti (`machine-checks`, `pr-review`, `ci-actions`,
-      `app-login-validation`) diambil pengguna.
+- [x] Issue #1 dan PR #2 dibuat di GitHub.
+- [x] CI hijau pada PR #2 (`screenshots/ci-action.png`).
+- [x] PR #2 di-merge ke `develop` (commit `8f789aa`).
+- [x] Screenshot `flutter-analyze-test.png`, `issue.png`, `ci-action.png` tersedia.
+- [ ] Screenshot `app-login-validation.png` diambil pengguna.
+- [ ] Review sejawat manusia dilakukan (belum; PR di-merge mandiri).
+- [ ] Issue #1 ditutup manual di GitHub.
 
 ## 7. Peta Issue / PR
 
 | Item | Status | Tautan |
 | --- | --- | --- |
-| Issue validasi login | Belum dibuat di GitHub | `[MENUNGGU]` |
-| PR `feat/login-validation` | Belum dibuat di GitHub (branch lokal siap) | `[MENUNGGU]` |
-| CI workflow | File sudah ada di repo | `.github/workflows/ci.yml` |
-| Review sejawat | Belum dilakukan | `screenshots/pr-review.png` (pending) |
+| Issue #1 validasi login | Dibuat (masih open) | https://github.com/rsyadipras/244107020153-mobile-course/issues/1 |
+| PR #2 `feat/login-validation` | Merged ke `develop` (commit `8f789aa`) | https://github.com/rsyadipras/244107020153-mobile-course/pull/2 |
+| CI workflow | Hijau pada PR #2 | `.github/workflows/ci.yml`, bukti `screenshots/ci-action.png` |
+| Review sejawat | Belum dilakukan (PR di-merge mandiri oleh pemilik repo) | Review awal AI tercatat di `docs/ai-review-vs-keputusan.md` |
+
+> Catatan: issue #1 belum tertutup otomatis meski PR memuat `Closes #1`.
+> Tutup manual di GitHub setelah verifikasi. Review sejawat manusia belum
+> dilakukan; yang terdokumentasi adalah review awal AI yang telah diverifikasi.

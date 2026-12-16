@@ -146,7 +146,7 @@ Keputusan file:
 | Cek API | `contains`, `trim`, `toLowerCase`, `NotifierProvider`, `FutureProvider` valid |
 | `flutter analyze` | `No issues found!` |
 | Test search | 4 unit test + 1 widget test lulus |
-| Uji manual | Query kosong, cocok, tak cocok — menunggu screenshot pengguna |
+| Uji manual | Query kosong, cocok (`jadwal`), tak cocok (`test`) pada aplikasi berjalan | Sesuai — bukti di `screenshots/search-match.jpeg` dan `screenshots/search-empty.jpeg` |
 
 **Bukti bug AI:** output awal memakai `item.title.contains(trimmed)`
 (case-sensitive) sehingga test `'jadwal'` dan `'  krs  '` gagal
@@ -271,22 +271,34 @@ Uji manual pencarian di halaman Home (setelah login):
 
 1. Query kosong → ketiga pengumuman tampil.
 2. Ketik `jadwal` → tampil `Jadwal kuliah berubah`.
-3. Ketik `tidak cocok` → tampil empty state
-   `Tidak ada pengumuman yang cocok dengan "tidak cocok".`
+3. Ketik `test` → tampil empty state
+   `Tidak ada pengumuman yang cocok dengan "test".`
 
 ## Hasil dan Bukti
 
-> **Masih menunggu screenshot pengguna:**
->
-> - `screenshots/analyze-test.png` — hasil `flutter analyze` dan
->   `flutter test` di terminal.
-> - `screenshots/search-match.png` — pencarian dengan query `cocok`
->   (menampilkan pengumuman yang sesuai).
-> - `screenshots/search-empty.png` — pencarian dengan query `tidak cocok`
->   (menampilkan empty state).
->
-> Setelah screenshot tersedia, bagian ini akan diisi gambar dengan caption
-> dan path yang sesuai.
+### Pemeriksaan Mesin
+
+<p align="center">
+  <img src="screenshots/flutter-analyze.png" width="80%" alt="Hasil flutter analyze dan flutter test">
+  <br>
+  <i>Hasil <code>flutter analyze</code> (No issues found) dan <code>flutter test</code> (16 test lulus).</i>
+</p>
+
+### Pencarian Cocok
+
+<p align="center">
+  <img src="screenshots/search-match.jpeg" width="45%" alt="Pencarian judul pengumuman cocok">
+  <br>
+  <i>Query <code>jadwal</code> menampilkan pengumuman <code>Jadwal kuliah berubah</code>.</i>
+</p>
+
+### Empty State Pencarian
+
+<p align="center">
+  <img src="screenshots/search-empty.jpeg" width="45%" alt="Empty state pencarian tidak cocok">
+  <br>
+  <i>Query <code>test</code> menampilkan <code>Tidak ada pengumuman yang cocok dengan "test".</code></i>
+</p>
 
 ## Kendala dan Solusi
 
@@ -309,8 +321,8 @@ Uji manual pencarian di halaman Home (setelah login):
 - [x] 1 temuan AI ditolak dengan alasan teknis tertulis.
 - [x] Fitur search + empty state berjalan di domain use case murni.
 - [x] README menjelaskan fitur, prompt, stack, cara jalan, dan hasil.
-- [ ] Screenshot `analyze-test.png`, `search-match.png`, `search-empty.png`
-      tersedia.
+- [x] Screenshot `flutter-analyze.png`, `search-match.jpeg`, dan
+      `search-empty.jpeg` tersedia.
 
 ## Refleksi
 

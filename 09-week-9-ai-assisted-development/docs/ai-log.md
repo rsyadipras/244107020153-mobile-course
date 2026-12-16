@@ -62,7 +62,7 @@ class SearchAnnouncements {
 | 3. Cek API | `contains`, `trim`, `toLowerCase`, `NotifierProvider`, `FutureProvider` dicek lewat autocomplete/analyzer | Semua API valid, analyzer bersih |
 | 4. `flutter analyze` | Dijalankan dari `09-week-9-ai-assisted-development` | `No issues found!` |
 | 5. Test sukses & gagal | 4 unit test search + 1 widget test empty state | Semua lulus (16 test total) |
-| 6. Uji manual | Query kosong, cocok, tak cocok pada aplikasi berjalan | Menunggu screenshot pengguna (lihat README) |
+| 6. Uji manual | Query kosong, cocok (`jadwal`), tak cocok (`test`) pada aplikasi berjalan | Sesuai — bukti `screenshots/search-match.jpeg` dan `screenshots/search-empty.jpeg` |
 
 Perintah bukti:
 
@@ -167,4 +167,4 @@ HomePage (TextField + empty state)
 - [x] Minimal 1 temuan AI ditolak dengan alasan teknis tertulis (filter di
       widget, debounce, `StateNotifierProvider`).
 - [x] Keputusan tiap file: terima / terima + refactor / tolak + tulis manual.
-- [ ] Uji manual 3 query + screenshot (menunggu pengguna).
+- [x] Uji manual 3 query + screenshot (`flutter-analyze.png`, `search-match.jpeg`, `search-empty.jpeg`).

@@ -23,7 +23,10 @@ void main() {
     });
 
     test('melakukan trim sebelum masking', () {
-      expect(maskApiKey('  AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i  '), '••••••VU9i');
+      expect(
+        maskApiKey('  AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i  '),
+        '••••••VU9i',
+      );
     });
   });
 }

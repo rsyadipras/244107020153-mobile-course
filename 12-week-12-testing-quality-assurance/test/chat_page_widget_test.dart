@@ -53,10 +53,7 @@ class _FakeAnnouncementRepository implements AnnouncementRepository {
   }
 }
 
-Widget _buildChatPage({
-  String? reply,
-  bool shouldThrow = false,
-}) {
+Widget _buildChatPage({String? reply, bool shouldThrow = false}) {
   final assistant = AskCampusAssistant(
     _FakeAiChatRepository(reply: reply, shouldThrow: shouldThrow),
     _FakeAnnouncementRepository(),
@@ -87,10 +84,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('jadwal kuliah hari ini'), findsOneWidget);
-    expect(
-      find.text('Jadwal kuliah pukul 13.00 di Ruang A2.'),
-      findsOneWidget,
-    );
+    expect(find.text('Jadwal kuliah pukul 13.00 di Ruang A2.'), findsOneWidget);
   });
 
   testWidgets('menampilkan jawaban fallback saat AI error', (tester) async {
@@ -100,7 +94,10 @@ void main() {
     await tester.tap(find.byIcon(Icons.send));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Mode offline (AI belum aktif)'), findsOneWidget);
+    expect(
+      find.textContaining('Mode offline (AI belum aktif)'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Jadwal kuliah berubah'), findsOneWidget);
     expect(find.byIcon(Icons.offline_bolt), findsOneWidget);
   });

@@ -144,26 +144,28 @@ void main() {
       expect(result.usedFallback, isTrue);
     });
 
-    test('fallback mengembalikan daftar pengumuman jika query tidak cocok',
-        () async {
-      final aiRepo = FakeAiChatRepository(shouldThrow: true);
-      final announcementRepo = FakeAnnouncementRepository(
-        items: [
-          Announcement(
-            title: 'Jadwal kuliah',
-            body: 'Kelas Mobile pukul 13.00.',
-            publishedAt: DateTime(2026, 12, 1),
-          ),
-        ],
-      );
-      final useCase = AskCampusAssistant(aiRepo, announcementRepo);
+    test(
+      'fallback mengembalikan daftar pengumuman jika query tidak cocok',
+      () async {
+        final aiRepo = FakeAiChatRepository(shouldThrow: true);
+        final announcementRepo = FakeAnnouncementRepository(
+          items: [
+            Announcement(
+              title: 'Jadwal kuliah',
+              body: 'Kelas Mobile pukul 13.00.',
+              publishedAt: DateTime(2026, 12, 1),
+            ),
+          ],
+        );
+        final useCase = AskCampusAssistant(aiRepo, announcementRepo);
 
-      final result = await useCase.call(question: 'zzz-tidak-ada');
+        final result = await useCase.call(question: 'zzz-tidak-ada');
 
-      expect(result.reply, contains('Mode offline'));
-      expect(result.reply, contains('tidak ada pengumuman yang cocok'));
-      expect(result.reply, contains('Jadwal kuliah'));
-      expect(result.usedFallback, isTrue);
-    });
+        expect(result.reply, contains('Mode offline'));
+        expect(result.reply, contains('tidak ada pengumuman yang cocok'));
+        expect(result.reply, contains('Jadwal kuliah'));
+        expect(result.usedFallback, isTrue);
+      },
+    );
   });
 }

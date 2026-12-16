@@ -75,6 +75,9 @@ void main() {
 
     expect(find.text('API key berhasil disimpan.'), findsOneWidget);
     expect(find.text('••••••VU9i'), findsOneWidget);
-    expect(await repository.readApiKey(), 'AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i');
+    expect(
+      await repository.readApiKey(),
+      'AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i',
+    );
   });
 }

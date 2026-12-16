@@ -62,7 +62,9 @@ void main() {
       final repository = FakeAiKeyRepository();
       final useCase = SaveAiApiKey(repository);
 
-      final result = await useCase.call('  AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i  ');
+      final result = await useCase.call(
+        '  AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i  ',
+      );
 
       expect(result.saved, isTrue);
       expect(result.failure, isNull);

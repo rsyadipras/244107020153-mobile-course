@@ -18,14 +18,14 @@ void main() {
     });
 
     test('menampilkan 4 karakter terakhir untuk key > 4 karakter', () {
-      expect(maskApiKey('AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i'), '••••••VU9i');
+      expect(maskApiKey('test-api-key-1234567890abcdef'), '••••••cdef');
       expect(maskApiKey('short12345'), '••••••2345');
     });
 
     test('melakukan trim sebelum masking', () {
       expect(
-        maskApiKey('  AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i  '),
-        '••••••VU9i',
+        maskApiKey('  test-api-key-1234567890abcdef  '),
+        '••••••cdef',
       );
     });
   });

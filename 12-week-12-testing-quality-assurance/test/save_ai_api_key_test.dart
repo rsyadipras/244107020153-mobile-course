@@ -26,12 +26,12 @@ void main() {
       final repository = FakeAiKeyRepository();
       final useCase = SaveAiApiKey(repository);
 
-      final result = await useCase.call('AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i');
+      final result = await useCase.call('test-api-key-1234567890abcdef');
 
       expect(result.saved, isTrue);
       expect(result.failure, isNull);
       expect(repository.saveCalls, 1);
-      expect(repository.savedKey, 'AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i');
+      expect(repository.savedKey, 'test-api-key-1234567890abcdef');
     });
 
     test('menolak API key kosong', () async {
@@ -63,12 +63,12 @@ void main() {
       final useCase = SaveAiApiKey(repository);
 
       final result = await useCase.call(
-        '  AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i  ',
+        '  test-api-key-1234567890abcdef  ',
       );
 
       expect(result.saved, isTrue);
       expect(result.failure, isNull);
-      expect(repository.savedKey, 'AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i');
+      expect(repository.savedKey, 'test-api-key-1234567890abcdef');
     });
   });
 }

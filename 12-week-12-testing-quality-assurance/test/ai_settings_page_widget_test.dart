@@ -68,16 +68,16 @@ void main() {
 
     await tester.enterText(
       find.byType(TextField),
-      'AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i',
+      'test-api-key-1234567890abcdef',
     );
     await tester.tap(find.text('Simpan API Key'));
     await tester.pumpAndSettle();
 
     expect(find.text('API key berhasil disimpan.'), findsOneWidget);
-    expect(find.text('••••••VU9i'), findsOneWidget);
+    expect(find.text('••••••cdef'), findsOneWidget);
     expect(
       await repository.readApiKey(),
-      'AIzaSyAb8RN6IUHrfwYRMwPy6LO_4DY3VU9i',
+      'test-api-key-1234567890abcdef',
     );
   });
 }

@@ -80,7 +80,7 @@ Setelah menyelesaikan codelab ini, mahasiswa mampu:
 | Issue + PR kecil | Selesai | Issue #1, PR #2 merged ke `develop` |
 | Review kode | Mandiri (self-review) + review awal AI | Tidak ada reviewer sejawat; self-review dan verifikasi AI terdokumentasi di `docs/review-checklist.md` dan `docs/ai-review-vs-keputusan.md` |
 | CI workflow | Hijau | `.github/workflows/ci.yml`, bukti `screenshots/ci-action.png` |
-| README + screenshot + cara jalan | Sebagian | Screenshot analyze/test, issue, CI tersedia; screenshot aplikasi pending |
+| README + screenshot + cara jalan | Selesai | Screenshot analyze/test, issue, CI, dan aplikasi (`app-login-validation.jpeg`) tersedia |
 
 ## Peta Issue dan PR
 
@@ -277,11 +277,14 @@ flutter test
   <i>Workflow <code>ci / verify (pull_request)</code> hijau pada PR #2.</i>
 </p>
 
-> **Masih menunggu screenshot pengguna:**
->
-> - `screenshots/app-login-validation.png` — pesan validasi email
->   (`Masukkan email yang valid`) pada aplikasi yang berjalan.
->
+### Aplikasi Berjalan
+
+<p align="center">
+  <img src="screenshots/app-login-validation.jpeg" width="45%" alt="Pesan validasi email pada aplikasi">
+  <br>
+  <i>Halaman login menampilkan pesan <code>Masukkan email yang valid</code> setelah email tidak valid diisi.</i>
+</p>
+
 > **Catatan review:** tidak ada reviewer sejawat yang tersedia, sehingga review
 > dilakukan mandiri (self-review) ditambah review awal AI yang diverifikasi.
 > Karena itu tidak ada screenshot `pr-review.png` dari reviewer manusia; bukti
@@ -311,7 +314,7 @@ flutter test
 - [x] Issue + PR kecil dibuat dan PR #2 di-merge ke `develop`.
 - [x] CI hijau dan screenshot analyze/test, issue, CI tersedia.
 - [x] Review kode dilakukan mandiri (self-review) + review awal AI (tidak ada reviewer sejawat).
-- [ ] Screenshot aplikasi (`app-login-validation.png`) tersedia.
+- [x] Screenshot aplikasi (`app-login-validation.jpeg`) tersedia.
 
 ## Refleksi
 

@@ -74,5 +74,5 @@ Get-ChildItem -Recurse -Filter *.dart 08-week-8-mid-project-review\lib\features 
   bukan pengganti review sejawat manusia. Karena tidak ada reviewer sejawat,
   review dilakukan mandiri (self-review) + review awal AI; statusnya dicatat
   apa adanya di [`review-checklist.md`](review-checklist.md).
-- Tidak ada bukti dashboard/PR yang dibuat-buat. Screenshot yang belum diambil
-  pengguna ditandai sebagai pending di README.
+- Tidak ada bukti dashboard/PR yang dibuat-buat. Seluruh screenshot yang
+  dibutuhkan (analyze/test, issue, CI, dan aplikasi berjalan) sudah tersedia.

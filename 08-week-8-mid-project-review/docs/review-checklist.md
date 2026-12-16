@@ -157,7 +157,7 @@ Dijalankan dari `08-week-8-mid-project-review` pada branch
 - [x] PR #2 di-merge ke `develop` (commit `8f789aa`).
 - [x] Review mandiri (self-review) dan review awal AI terdokumentasi.
 - [x] Screenshot `flutter-analyze-test.png`, `issue.png`, `ci-action.png` tersedia.
-- [ ] Screenshot `app-login-validation.png` diambil pengguna.
+- [x] Screenshot `app-login-validation.jpeg` diambil pengguna.
 - [x] Issue #1 ditutup manual di GitHub (Done).
 - [ ] Review sejawat manusia (tidak tersedia; diganti self-review + review AI).
 

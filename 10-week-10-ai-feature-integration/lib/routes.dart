@@ -3,6 +3,8 @@ abstract final class AppRoutes {
   static const login = '/login';
   static const home = '/';
   static const announcementPattern = '/pengumuman/:id';
+  static const chat = '/chat';
+  static const aiSettings = '/ai-settings';
 
   static String announcement(String id) => '/pengumuman/$id';
 }

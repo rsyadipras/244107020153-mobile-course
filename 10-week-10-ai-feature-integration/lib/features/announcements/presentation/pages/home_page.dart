@@ -20,6 +20,16 @@ class HomePage extends ConsumerWidget {
         title: const Text('Campus Notify'),
         actions: [
           IconButton(
+            tooltip: 'Chat Asisten',
+            onPressed: () => context.push(AppRoutes.chat),
+            icon: const Icon(Icons.chat_bubble_outline),
+          ),
+          IconButton(
+            tooltip: 'Pengaturan AI',
+            onPressed: () => context.push(AppRoutes.aiSettings),
+            icon: const Icon(Icons.settings),
+          ),
+          IconButton(
             tooltip: 'Logout',
             onPressed: () async {
               await ref.read(authStateProvider.notifier).logout();
@@ -94,8 +104,7 @@ class HomePage extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             const Text(
-              'Praktikum AI-Assisted Development: '
-              'fitur pencarian pengumuman aktif di domain use case.',
+              'Praktikum Integrasi Fitur AI: chat asisten kampus dengan Gemini API + fallback offline.',
             ),
           ],
         ),

@@ -1,4 +1,4 @@
-﻿import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +8,8 @@ import 'features/announcements/presentation/pages/announcement_page.dart';
 import 'features/announcements/presentation/pages/home_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/auth/presentation/providers/auth_providers.dart';
+import 'features/chat/presentation/pages/ai_settings_page.dart';
+import 'features/chat/presentation/pages/chat_page.dart';
 import 'messaging/push_service.dart';
 import 'routes.dart';
 
@@ -46,7 +48,7 @@ class _MyAppState extends State<MyApp> {
     _routerRefresh = _AuthRouterRefresh();
     widget.container.listen<AsyncValue<bool>>(
       authStateProvider,
-      (previous, next) => _routerRefresh.notify(),
+      (_, __) => _routerRefresh.notify(),
     );
     _router = GoRouter(
       refreshListenable: _routerRefresh,
@@ -71,6 +73,11 @@ class _MyAppState extends State<MyApp> {
           path: AppRoutes.announcementPattern,
           builder: (_, state) =>
               AnnouncementPage(id: state.pathParameters['id'] ?? ''),
+        ),
+        GoRoute(path: AppRoutes.chat, builder: (_, __) => const ChatPage()),
+        GoRoute(
+          path: AppRoutes.aiSettings,
+          builder: (_, __) => const AiSettingsPage(),
         ),
       ],
     );

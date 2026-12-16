@@ -1,15 +1,14 @@
-# Week 12 - Pengujian dan Jaminan Kualitas
+# Week 13 - CI/CD & Automation
 
 <p align="left">
   <img src="https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter">
   <img src="https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart">
-  <img src="https://img.shields.io/badge/Riverpod-2E7D32?style=for-the-badge" alt="Riverpod">
-  <img src="https://img.shields.io/badge/Clean%20Architecture-1565C0?style=for-the-badge" alt="Clean Architecture">
-  <img src="https://img.shields.io/badge/Testing-6A1B9A?style=for-the-badge" alt="Testing">
+  <img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white" alt="GitHub Actions">
+  <img src="https://img.shields.io/badge/CI%2FCD-00D26A?style=for-the-badge" alt="CI/CD">
   <img src="https://img.shields.io/badge/Status-Done-green?style=for-the-badge" alt="Status">
 </p>
 
-> Dokumentasi praktikum Pemrograman Mobile — Minggu 12 (Pengujian dan Jaminan Kualitas)
+> Dokumentasi praktikum Pemrograman Mobile — Minggu 13 (CI/CD & Automation)
 
 | Informasi | Detail |
 | --- | --- |
@@ -17,22 +16,21 @@
 | **NIM** | 244107020153 |
 | **Program Studi** | Teknik Informatika |
 | **Kelas** | TI-3E |
-| **Project** | `campus_notify` (lanjutan Minggu 11) |
+| **Project** | `campus_notify` (lanjutan Minggu 12) |
 
 ## Daftar Isi
 
 - [Tujuan Pembelajaran](#tujuan-pembelajaran)
 - [Tech Stack](#tech-stack)
-- [Strategi Pengujian](#strategi-pengujian)
-- [Skenario Pengujian](#skenario-pengujian)
-- [Fake Repository](#fake-repository)
-- [Implementasi](#implementasi)
-- [Pemeriksaan Mesin](#pemeriksaan-mesin)
-- [Cakupan Kode (Coverage)](#cakupan-kode-coverage)
+- [Pipeline CI/CD](#pipeline-cicd)
+- [Workflow Configuration](#workflow-configuration)
+- [Versioning](#versioning)
+- [Artifacts](#artifacts)
+- [Security & Secrets](#security--secrets)
+- [Pemeriksaan Lokal](#pemeriksaan-lokal)
 - [Cara Menjalankan](#cara-menjalankan)
 - [Hasil dan Bukti](#hasil-dan-bukti)
 - [Kendala dan Solusi](#kendala-dan-solusi)
-- [Temuan yang Belum Terselesaikan](#temuan-yang-belum-terselesaikan)
 - [Checklist Verifikasi Mandiri](#checklist-verifikasi-mandiri)
 - [Refleksi](#refleksi)
 
@@ -42,11 +40,10 @@
 
 Setelah menyelesaikan codelab ini, mahasiswa mampu:
 
-- menentukan bagian aplikasi yang perlu diuji dengan pengujian unit, widget, atau integrasi;
-- menulis pengujian unit untuk logika dan kasus tepi;
-- menguji tampilan serta interaksi widget Flutter;
-- memisahkan dependensi agar kode mudah diuji, termasuk dengan fake repository;
-- menjalankan pengujian integrasi dan menggunakan cakupan kode sebagai bahan evaluasi.
+- menjelaskan alur CI/CD dari commit hingga artefak aplikasi;
+- membuat workflow untuk format, analisis, test, dan build Android;
+- menyimpan APK/AAB sebagai artefak yang dapat ditinjau;
+- menggunakan versioning dan memahami batasan penyimpanan secret.
 
 ## Tech Stack
 
@@ -55,352 +52,406 @@ Setelah menyelesaikan codelab ini, mahasiswa mampu:
 | Framework | Flutter 3.x & Dart 3.x |
 | State management | flutter_riverpod |
 | Routing | go_router |
-| HTTP client | dio, http |
-| Penyimpanan token | flutter_secure_storage |
-| Auth | Mock auth provider dengan JWT simulasi |
-| Push notification | firebase_core, firebase_messaging |
-| Foreground notification | flutter_local_notifications |
-| UI | material_ui |
-| AI Provider | Google Gemini API (gemini-1.5-flash) |
-| **Unit & widget test** | **flutter_test (bawaan SDK Flutter)** |
-| **Integration test** | **integration_test (SDK Flutter)** |
-| **Coverage** | **`flutter test --coverage` → `coverage/lcov.info`** |
+| Testing | flutter_test, integration_test |
+| **CI/CD Platform** | **GitHub Actions** |
+| **Runner** | **ubuntu-latest** |
+| **Workflow trigger** | **push, pull_request, workflow_dispatch** |
+| **Build output** | **APK & AAB (Android)** |
+| **Artifact storage** | **GitHub Actions artifacts (7 days retention)** |
 | Version Control | Git & GitHub |
 | IDE | VS Code |
-| Device | Smartphone/emulator Android (untuk integration test) |
 
-## Strategi Pengujian
+## Pipeline CI/CD
 
-Proyek `campus_notify` diuji pada tiga level dengan pembagian tanggung jawab yang jelas:
+Workflow otomatis berjalan pada setiap push atau pull request ke branch `develop` atau `main`:
 
-| Level | Jumlah Test | File | Fokus | Status |
-| --- | --- | --- | --- | --- |
-| Unit test | 32 | 9 file | Use case, logika domain, parsing route, cache repository | ✅ Lulus |
-| Widget test | 12 | 4 file | Tampilan & interaksi halaman (login, home, chat, AI settings) | ✅ Lulus |
-| Integration test | 1 skenario | `integration_test/app_test.dart` | Alur utama end-to-end: login → home → cari → chat | ⏳ Ditulis, belum dijalankan (tidak ada device) |
-| **Total** | **44 test** | **12 file `test/` + 1 integration test** | | **44 passed** |
-
-Prinsip pemilihan level pengujian:
-
-- **Domain/use case** (aturan bisnis murni Dart) → unit test, cepat, tanpa Flutter.
-- **Repository dengan dependensi eksternal** (network, secure storage) → unit test dengan fake/dependency injection.
-- **Halaman yang punya state & interaksi user** → widget test dengan `ProviderScope` override fake.
-- **Keterhubungan antar halaman + routing + state asli** → integration test di device.
-
-## Skenario Pengujian
-
-Daftar lengkap 39+ skenario ada di [`docs/testing-report.md`](docs/testing-report.md). Ringkasan per fitur:
-
-### 1. Autentikasi (`test/login_test.dart`, `test/widget_test.dart`)
-
-| Skenario | Jenis Kasus | Hasil |
-| --- | --- | --- |
-| Login sukses: email di-trim lalu diteruskan ke repository | Sukses | Lulus |
-| Login dengan email tanpa `@` ditolak tanpa memanggil repository | Input tidak valid | Lulus |
-| Login dengan password < 6 karakter ditolak | Input tidak valid | Lulus |
-| Pengguna belum login diarahkan ke halaman login | Widget / alur | Lulus |
-| Form login menampilkan `"Masukkan email yang valid"` | Widget / input tidak valid | Lulus |
-
-### 2. Pengumuman (`test/get_annoucements_test.dart`, `test/search_filter_test.dart`, `test/search_empty_state_test.dart`, `test/announcement_repository_cache_test.dart`)
-
-| Skenario | Jenis Kasus | Hasil |
-| --- | --- | --- |
-| `GetAnnouncements` meneruskan daftar dari repository | Sukses | Lulus |
-| `GetAnnouncements` meneruskan `NetworkFailure` tanpa melempar exception | Kegagalan | Lulus |
-| Pencarian tidak membedakan huruf besar/kecil | Sukses | Lulus |
-| Pencarian mengabaikan spasi awal/akhir query | Kasus tepi | Lulus |
-| Query kosong mengembalikan semua item | Kasus tepi | Lulus |
-| Query tidak cocok mengembalikan daftar kosong | Kasus tepi | Lulus |
-| Home menampilkan empty state saat hasil pencarian tidak cocok | Widget | Lulus |
-| Repository tanpa `fetchJson` mengembalikan data mock | Sukses | Lulus |
-| Cache-hit tidak memanggil `fetchJson` ulang (< TTL 5 menit) | Sukses / cache | Lulus |
-| `fetchJson` error mengembalikan failure | Kegagalan | Lulus |
-| Instance baru tanpa cache yang gagal mengembalikan failure | Kegagalan | Lulus |
-
-### 3. Chat Asisten AI (`test/ask_campus_assistant_test.dart`, `test/mask_api_key_test.dart`, `test/chat_page_widget_test.dart`)
-
-| Skenario | Jenis Kasus | Hasil |
-| --- | --- | --- |
-| Mengembalikan jawaban AI jika berhasil | Sukses | Lulus |
-| Memakai fallback offline jika AI melempar exception | Kegagalan | Lulus |
-| Memakai fallback jika reply AI kosong | Kasus tepi | Lulus |
-| Pertanyaan kosong ditolak tanpa memanggil AI | Input tidak valid | Lulus |
-| Fallback mencocokkan kata kunci di judul/body pengumuman | Sukses | Lulus |
-| Fallback menampilkan daftar pengumuman jika query tidak cocok | Kasus tepi | Lulus |
-| `maskApiKey` → `"Belum diatur"` untuk null/kosong, `"••••"` untuk ≤ 4 karakter, 4 karakter terakhir untuk key panjang | Kasus tepi | Lulus |
-| Chat menampilkan empty state awal | Widget | Lulus |
-| Chat mengirim pertanyaan dan menampilkan jawaban AI | Widget / interaksi | Lulus |
-| Chat menampilkan jawaban fallback + ikon offline saat AI error | Widget / kegagalan | Lulus |
-| Chat tidak mengirim pertanyaan kosong | Widget / input tidak valid | Lulus |
-| Tombol hapus riwayat mengosongkan chat | Widget / interaksi | Lulus |
-
-### 4. Pengaturan API Key AI (`test/save_ai_api_key_test.dart`, `test/ai_settings_page_widget_test.dart`)
-
-| Skenario | Jenis Kasus | Hasil |
-| --- | --- | --- |
-| `SaveAiApiKey` menerima key valid (≥ 20 karakter) | Sukses | Lulus |
-| Menolak key kosong | Input tidak valid | Lulus |
-| Menolak key terlalu pendek (< 20 karakter) | Input tidak valid | Lulus |
-| Melakukan trim sebelum validasi | Kasus tepi | Lulus |
-| AI Settings menampilkan status `"Belum diatur"` | Widget | Lulus |
-| Menampilkan pesan saat API key kosong | Widget / input tidak valid | Lulus |
-| Menampilkan pesan saat API key terlalu pendek | Widget / input tidak valid | Lulus |
-| Menyimpan key valid & menampilkan status tersamarkan `••••••cdef` | Widget / interaksi | Lulus |
-
-### 5. Push Notification (`test/auth_push_test.dart`)
-
-| Skenario | Jenis Kasus | Hasil |
-| --- | --- | --- |
-| `routeFromMessage` menangani route kosong dan tanpa slash | Unit | Lulus |
-| Payload membawa id pengumuman | Unit | Lulus |
-| Refresh gagal → sesi dibersihkan (paksa login ulang) | Kegagalan | Lulus |
-
-### 6. Integration Test (`integration_test/app_test.dart`)
-
-Satu skenario alur utama:
-
-1. Halaman login tampil untuk pengguna yang belum login.
-2. Login dengan email & password valid (mock auth).
-3. Home page menampilkan daftar pengumuman.
-4. Cari pengumuman dengan kata kunci `jadwal` → hanya item cocok yang tampil.
-5. Buka halaman chat asisten.
-6. Kirim pertanyaan `jadwal kuliah` → balasan AI/fallback muncul.
-
-> Status: **ditulis, belum dijalankan** karena `flutter devices` hanya mendeteksi Windows, Chrome, dan Edge (tidak ada emulator/perangkat Android yang terhubung). Lihat [Kendala dan Solusi](#kendala-dan-solusi).
-
-## Fake Repository
-
-Semua dependensi eksternal diganti fake agar test cepat, deterministik, dan bisa menguji jalur error yang sulit dipicu dengan layanan asli (network, secure storage, plugin platform channel):
-
-| Kontrak | Fake | Dipakai di | Tujuan |
-| --- | --- | --- | --- |
-| `AnnouncementRepository` | `FakeAnnouncementRepository` / `_FakeAnnouncementRepository` | `get_annoucements_test.dart`, `ask_campus_assistant_test.dart`, `chat_page_widget_test.dart`, `search_empty_state_test.dart` | Mengontrol daftar pengumuman & kondisi failure tanpa network |
-| `AuthRepository` | `FakeAuthRepository` | `login_test.dart` | Memeriksa pemanggilan repository & mencatat email/password yang diterima |
-| `AiChatRepository` | `FakeAiChatRepository` / `_FakeAiChatRepository` | `ask_campus_assistant_test.dart`, `chat_page_widget_test.dart` | Simulasi sukses, reply kosong, dan exception |
-| `AiKeyRepository` | `FakeAiKeyRepository` / `_FakeAiKeyRepository` | `save_ai_api_key_test.dart`, `ai_settings_page_widget_test.dart` | Menyimpan key di memori tanpa `flutter_secure_storage`/platform channel |
-| `TokenStore` | `_FakeTokenStore` | `widget_test.dart` | Simulasi status belum login tanpa secure storage |
-
-Pada repository cache (`announcement_repository_cache_test.dart`), alih-alih memakai HTTP client asli, `AnnouncementRepositoryImpl` diberi callback `fetchJson` palsu sehingga jumlah pemanggilan dan skenario error bisa dikontrol langsung dari test.
-
-## Implementasi
-
-### Struktur File Pengujian
-
-```text
-12-week-12-testing-quality-assurance/
-├── lib/
-│   └── ... (kode aplikasi dari Week 11, tanpa perubahan perilaku)
-├── test/
-│   ├── ai_settings_page_widget_test.dart          ← baru (4 widget test)
-│   ├── announcement_repository_cache_test.dart    ← baru (4 unit test cache)
-│   ├── ask_campus_assistant_test.dart             ← baru (6 unit test)
-│   ├── auth_push_test.dart                        ← existing (4)
-│   ├── chat_page_widget_test.dart                 ← baru (5 widget test)
-│   ├── get_annoucements_test.dart                 ← existing (2)
-│   ├── login_test.dart                            ← existing (3)
-│   ├── mask_api_key_test.dart                     ← baru (5 unit test)
-│   ├── save_ai_api_key_test.dart                  ← baru (4 unit test)
-│   ├── search_empty_state_test.dart               ← existing (1)
-│   ├── search_filter_test.dart                    ← existing (4)
-│   └── widget_test.dart                           ← existing (2)
-├── integration_test/
-│   └── app_test.dart                              ← baru (1 skenario alur utama)
-├── docs/
-│   ├── ai-integration-log.md                      ← dari Week 10
-│   ├── performance-report.md                      ← dari Week 11
-│   └── testing-report.md                          ← baru (laporan lengkap)
-├── screenshots/
-└── README.md
+```
+┌─────────────────────────────────────────────────────────────┐
+│  1. Trigger (push/PR)                                       │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────────┐
+│  2. Setup Runner (ubuntu-latest)                            │
+│     - Checkout code (actions/checkout@v4)                   │
+│     - Install Flutter stable (subosito/flutter-action@v2)   │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────────┐
+│  3. Dependencies (flutter pub get)                          │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────────┐
+│  4. Format Check (dart format --set-exit-if-changed)        │
+│     ❌ Gagal jika kode tidak terformat                       │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────────┐
+│  5. Static Analysis (flutter analyze --fatal-infos)         │
+│     ❌ Gagal jika ada error/warning/info                     │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────────┐
+│  6. Run Tests (flutter test --coverage)                     │
+│     ❌ Gagal jika ada test yang tidak lulus                  │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────────┐
+│  7. Build APK (flutter build apk --release)                 │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────────┐
+│  8. Build AAB (flutter build appbundle --release)           │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────────┐
+│  9. Upload Artifacts (actions/upload-artifact@v4)           │
+│     - app-release.apk                                       │
+│     - app-release.aab                                       │
+│     - Retention: 7 hari                                     │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+                     ▼
+              ✅ Pipeline Success
 ```
 
-### Perubahan Konfigurasi
+Setiap langkah harus berhasil agar pipeline dilanjutkan. Jika salah satu gagal, pipeline berhenti dan memberikan feedback error.
 
-- `pubspec.yaml`: menambahkan dev dependency `integration_test` dari SDK Flutter:
+## Workflow Configuration
+
+### File: `.github/workflows/flutter-ci.yml`
 
 ```yaml
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  integration_test:
-    sdk: flutter
+name: Flutter CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      
+      - name: Get dependencies
+        run: flutter pub get
+        working-directory: 13-week-13-ci-cd-automation
+      
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed .
+        working-directory: 13-week-13-ci-cd-automation
+      
+      - name: Analyze code
+        run: flutter analyze --fatal-infos
+        working-directory: 13-week-13-ci-cd-automation
+      
+      - name: Run tests with coverage
+        run: flutter test --coverage
+        working-directory: 13-week-13-ci-cd-automation
+      
+      - name: Build APK
+        run: flutter build apk --release
+        working-directory: 13-week-13-ci-cd-automation
+      
+      - name: Build App Bundle
+        run: flutter build appbundle --release
+        working-directory: 13-week-13-ci-cd-automation
+      
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-builds
+          path: |
+            13-week-13-ci-cd-automation/build/app/outputs/flutter-apk/app-release.apk
+            13-week-13-ci-cd-automation/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
 ```
 
-Tidak ada perubahan pada kode fitur (`lib/`) di minggu ini — fokus pada penambahan dan perapian test.
+### Event Triggers
 
-## Pemeriksaan Mesin
+- **`push`**: setiap push ke branch `develop` atau `main`
+- **`pull_request`**: setiap PR yang target branch `develop` atau `main`
+- **`workflow_dispatch`**: manual trigger dari tab Actions (untuk testing atau re-run)
 
-Dijalankan dari folder `12-week-12-testing-quality-assurance`:
+### Concurrency
+
+Mencegah multiple run workflow untuk ref yang sama berjalan bersamaan. Run yang sedang berjalan akan dibatalkan jika ada push baru ke ref yang sama.
+
+### Permissions
+
+`contents: read` — hanya membaca kode repository (principle of least privilege). Pipeline ini tidak mengubah code atau membuat release, sehingga tidak perlu akses write.
+
+## Versioning
+
+### Semantic Versioning: `MAJOR.MINOR.PATCH+BUILD`
+
+```
+1.0.1+2
+│ │ │  │
+│ │ │  └─ Build number (increment setiap build)
+│ │ └──── Patch version (bug fixes, backward compatible)
+│ └─────── Minor version (new features, backward compatible)
+└────────── Major version (breaking changes, incompatible API)
+```
+
+**Current version:** `1.0.1+2`
+
+| Version | Build | Tanggal | Perubahan |
+| --- | --- | --- | --- |
+| `1.0.0+1` | 1 | 16 Des 2026 | Baseline dari Week 12 (testing & QA selesai) |
+| `1.0.1+2` | 2 | 17 Des 2026 | Tambah CI/CD pipeline, fix analyze infos |
+
+### Best Practices
+
+- **Naikkan build number** setiap kali upload ke Play Store (meskipun version name sama).
+- **Naikkan PATCH** (1.0.0 → 1.0.1) untuk bug fixes kecil.
+- **Naikkan MINOR** (1.0.1 → 1.1.0) untuk fitur baru, reset PATCH ke 0.
+- **Naikkan MAJOR** (1.1.0 → 2.0.0) untuk perubahan arsitektur/API yang tidak kompatibel.
+- **Git tag** (`v1.0.1`) harus match dengan version untuk traceability.
+
+## Artifacts
+
+### APK (Android Package Kit)
+
+- **Path:** `build/app/outputs/flutter-apk/app-release.apk`
+- **Size:** ~50-70 MB
+- **Use case:** Direct install untuk testing internal, distribusi di luar Play Store
+- **Signing:** Debug signing (untuk produksi perlu keystore production)
+
+### AAB (Android App Bundle)
+
+- **Path:** `build/app/outputs/bundle/release/app-release.aab`
+- **Size:** ~40-60 MB (lebih kecil karena dynamic delivery)
+- **Use case:** Upload ke Google Play Store (format resmi untuk distribusi)
+- **Signing:** Debug signing (untuk produksi perlu keystore production dengan `jarsigner`)
+
+### Download Artifacts
+
+1. Buka tab **Actions** di repository GitHub
+2. Pilih workflow run yang ingin dilihat
+3. Scroll ke section **Artifacts**
+4. Download `android-builds.zip` (berisi APK & AAB)
+5. Extract dan install APK di device Android atau upload AAB ke Play Console
+
+**Retention:** 7 hari (setelah itu artifact otomatis terhapus dari GitHub)
+
+## Security & Secrets
+
+### Current State (Debug Build)
+
+Workflow ini **tidak menggunakan secret** karena:
+- Build adalah debug release (tidak ada production keystore)
+- Tidak ada API key yang di-inject via `--dart-define` (API key Gemini disimpan user di device via secure storage)
+- Tidak ada upload otomatis ke layanan eksternal
+
+### Production Checklist (untuk rilis nyata)
+
+1. **Keystore signing:**
+   - Generate keystore production: `keytool -genkey -v -keystore campus-notify-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias campus-notify`
+   - Simpan keystore sebagai **GitHub Secret**: `KEYSTORE_FILE` (base64 encoded)
+   - Simpan password sebagai Secret: `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`
+   - Inject signing config di workflow menggunakan secrets
+
+2. **Environment variables:**
+   - API base URL (jika ada backend real): simpan di Secret atau hardcode di kode (URL publik bukan rahasia)
+   - Firebase config: `google-services.json` sudah di-commit (aman, hanya berisi config publik)
+
+3. **Permissions:**
+   - Jangan memberi `contents: write` tanpa alasan jelas
+   - Jangan print secret ke log dengan `echo $SECRET`
+
+### Risk Assessment
+
+| Risiko | Level | Mitigasi |
+| --- | --- | --- |
+| Keystore production bocor | High | Jangan commit keystore, gunakan GitHub Secret |
+| API key ter-commit | High | API key Gemini disimpan di device (secure storage), bukan di build-time |
+| Artifact di-download unauthorized | Medium | Artifact public untuk repo public; gunakan private repo untuk produksi |
+| Workflow di-tamper (PR dari fork) | Medium | PR dari fork tidak mendapat akses ke Secrets (GitHub protection) |
+| Build fail tidak terdeteksi | Low | Pipeline gagal → badge merah di README, notifikasi email otomatis |
+
+## Pemeriksaan Lokal
+
+Sebelum push, **wajib** jalankan pemeriksaan yang sama di lokal untuk menghindari pipeline failure:
 
 ```bash
-flutter pub get
-flutter analyze
+cd 13-week-13-ci-cd-automation
+
+# 1. Format
+dart format --output=none --set-exit-if-changed .
+
+# 2. Analyze
+flutter analyze --fatal-infos
+
+# 3. Test
 flutter test --coverage
+
+# 4. Build (opsional, untuk memastikan build berhasil)
+flutter build apk --release
 ```
 
-Hasil:
-
-| Perintah | Hasil |
-| --- | --- |
-| `dart format --output=none --set-exit-if-changed test integration_test` | Tidak ada perubahan format pada file test (6 file sudah diformat) |
-| `flutter analyze` | 4 info (style: `prefer_initializing_formals`, `unnecessary_underscores`) — tidak ada error/warning |
-| `flutter test --coverage` | **All tests passed! 44 test** |
-| Coverage (`coverage/lcov.info`) | **61.6%** (397 / 644 baris) |
-
-## Cakupan Kode (Coverage)
-
-Coverage dihitung dari `coverage/lcov.info` yang dihasilkan `flutter test --coverage`:
-
-```text
-files=28  lines_found=644  lines_hit=397  coverage=61.6%
-```
-
-### File dengan Coverage Tinggi (Domain & Logika Inti)
-
-| File | Hit / Found | % |
-| --- | --- | --- |
-| `lib/features/chat/domain/usecases/ask_campus_assistant.dart` | 36 / 36 | 100% |
-| `lib/features/chat/domain/api_key_mask.dart` | 5 / 5 | 100% |
-| `lib/features/chat/domain/usecases/save_ai_api_key.dart` | 6 / 6 | 100% |
-| `lib/features/announcements/domain/usecases/search_announcements.dart` | 6 / 6 | 100% |
-| `lib/features/announcements/domain/usecases/get_announcements.dart` | 3 / 3 | 100% |
-| `lib/features/auth/domain/usecases/login.dart` | 5 / 5 | 100% |
-| `lib/core/failures.dart`, `lib/core/format.dart` | 7 / 7 | 100% |
-| `lib/features/chat/presentation/pages/chat_page.dart` | 87 / 89 | 97.8% |
-| `lib/features/chat/presentation/pages/ai_settings_page.dart` | 47 / 50 | 94% |
-| `lib/features/announcements/presentation/pages/home_page.dart` | 41 / 50 | 82% |
-| `lib/features/announcements/data/repositories/announcement_repository_impl.dart` | 26 / 34 | 76.5% |
-| `lib/features/auth/presentation/pages/login_page.dart` | 32 / 41 | 78% |
-| `lib/routes.dart` | 4 / 5 | 80% |
-
-### File dengan Coverage Rendah / 0%
-
-| File | Hit / Found | % | Alasan |
-| --- | --- | --- | --- |
-| `lib/messaging/push_service.dart` | 0 / 65 | 0% | Bergantung plugin Firebase Messaging & local notifications |
-| `lib/features/chat/data/repositories/gemini_chat_repository_impl.dart` | 0 / 47 | 0% | HTTP client ke endpoint Gemini eksternal (belum ada mock HTTP) |
-| `lib/features/announcements/presentation/pages/announcement_page.dart` | 0 / 16 | 0% | Halaman detail belum diberi widget test |
-| `lib/features/chat/data/sources/secure_ai_key_repository.dart` | 0 / 7 | 0% | Membungkus `flutter_secure_storage` (platform channel) |
-| `lib/features/auth/data/repositories/auth_repository_impl.dart` | 1 / 12 | 8.3% | Mock auth dengan `Future.delayed`; jalur refresh belum diuji |
-| `lib/features/auth/data/sources/token_store.dart` | 1 / 7 | 14.3% | Membungkus `flutter_secure_storage` |
-| `lib/features/auth/presentation/providers/auth_providers.dart` | 4 / 27 | 14.8% | Sebagian besar jalur notifier belum diuji langsung |
-
-Rincian lengkap per file ada di [`docs/testing-report.md`](docs/testing-report.md).
+Jika salah satu perintah gagal, perbaiki sebelum commit/push.
 
 ## Cara Menjalankan
 
-```bash
-# 1. Masuk ke folder project minggu 12
-cd 12-week-12-testing-quality-assurance
+### Trigger Otomatis
 
-# 2. Ambil dependency
-flutter pub get
+Workflow akan berjalan otomatis saat:
+- Push ke branch `develop` atau `main`
+- Membuat pull request ke branch `develop` atau `main`
 
-# 3. Analisis statis
-flutter analyze
+### Trigger Manual
 
-# 4. Jalankan unit + widget test dengan coverage
-flutter test --coverage
+1. Buka tab **Actions** di repository GitHub
+2. Pilih workflow "Flutter CI"
+3. Klik tombol **"Run workflow"**
+4. Pilih branch yang ingin di-run
+5. Klik **"Run workflow"** hijau
 
-# 5. (Opsional) Lihat laporan coverage HTML
-# Linux/macOS: genhtml coverage/lcov.info -o coverage/html
-# atau buka coverage/lcov.info langsung di VS Code (extension Coverage Gutters)
+### Melihat Status Workflow
 
-# 6. Integration test (butuh emulator/perangkat Android aktif)
-flutter devices
-flutter test integration_test/app_test.dart -d <device_id>
-```
+1. Buka repository di GitHub
+2. Tab **Actions** → pilih workflow "Flutter CI"
+3. Pilih run yang ingin dilihat (berdasarkan commit atau PR)
+4. Klik job `test-and-build` untuk melihat log setiap step
+
+### Re-run Workflow
+
+- Klik tombol **"Re-run jobs"** di halaman workflow run (jika failure karena transient error seperti network timeout)
 
 ## Hasil dan Bukti
 
-### Pemeriksaan Mesin
+### Workflow Run
 
-> Screenshot `flutter test --coverage` akan ditambahkan di `screenshots/flutter-test-coverage.png` (diambil oleh mahasiswa dari terminal).
+> Screenshot workflow run akan ditambahkan di `screenshots/github-actions-workflow.png` (menunggu workflow dijalankan setelah push).
 
-**Output terminal `flutter analyze`:**
+**Expected output:**
 
-```text
-Analyzing 12-week-12-testing-quality-assurance...
+- ✅ Check formatting — passed
+- ✅ Analyze code — passed (0 issues)
+- ✅ Run tests with coverage — passed (44 tests)
+- ✅ Build APK — passed
+- ✅ Build App Bundle — passed
+- ✅ Upload artifacts — passed
 
-   info - Use an initializing formal to assign a parameter to a field. - lib\features\chat\data\repositories\gemini_chat_repository_impl.dart:16:9 - prefer_initializing_formals
-   info - Unnecessary use of multiple underscores. - lib\main.dart:51:11 - unnecessary_underscores
-   info - Unnecessary use of multiple underscores. - lib\main.dart:77:52 - unnecessary_underscores
-   info - Unnecessary use of multiple underscores. - lib\main.dart:80:24 - unnecessary_underscores
+### Artifacts
 
-4 issues found. (ran in 36.6s)
+> Screenshot artifacts download akan ditambahkan di `screenshots/github-actions-artifacts.png`.
+
+Expected artifacts:
+- `android-builds.zip` (~90-130 MB)
+  - `app-release.apk` (~50-70 MB)
+  - `app-release.aab` (~40-60 MB)
+
+### Commit History
+
 ```
-
-**Output terminal `flutter test --coverage`:**
-
-```text
-00:36 +43: loading ...
-00:41 +44: All tests passed!
+19a7734 chore(week13): bump version to 1.0.1+2 for CI/CD demo
+7ad33f6 feat(week13): add GitHub Actions CI/CD workflow
+57fbe82 chore(week13): setup project campus_notify from week 12
 ```
-
-**Ringkasan coverage:**
-
-```text
-files=28 lines_found=644 lines_hit=397
-coverage=61.6%
-```
-
-### Integration Test
-
-File `integration_test/app_test.dart` sudah ditulis dan siap dijalankan begitu ada perangkat:
-
-```bash
-flutter test integration_test/app_test.dart -d <device_id>
-```
-
-Skenario di dalamnya mencakup login → home → cari pengumuman → buka chat → kirim pertanyaan. Screenshot hasil integration test (opsional) dapat disimpan di `screenshots/integration-test.png`.
 
 ## Kendala dan Solusi
 
-1. **Integration test tidak bisa dijalankan karena tidak ada perangkat Android/emulator terhubung.**
-   - `flutter devices` hanya menampilkan Windows (desktop), Chrome (web), dan Edge (web).
-   - Solusi: integration test tetap ditulis sesuai jobsheet, dan dijalankan nanti saat emulator/perangkat tersedia dengan perintah `flutter test integration_test/app_test.dart -d <device_id>`. Keterbatasan ini dicatat jujur di README dan laporan pengujian.
+1. **`flutter analyze --fatal-infos` gagal karena 4 info style (`prefer_initializing_formals`, `unnecessary_underscores`).**
+   - Solusi: perbaiki dengan menggunakan initializing formal `this._keyRepository` dan ganti `_, __` dengan nama parameter eksplisit `previous, next` atau `context, state`.
+   - Commit: `fix(week13): resolve analyze infos for CI strict mode`.
 
-2. **`dart format` dijalankan dari root repo sempat gagal menemukan file test.**
-   - Solusi: selalu jalankan perintah dari folder `12-week-12-testing-quality-assurance` (atau sertakan path folder minggu).
+2. **Working directory harus eksplisit di setiap step karena project berada di subfolder `13-week-13-ci-cd-automation/`.**
+   - Solusi: tambahkan `working-directory: 13-week-13-ci-cd-automation` di semua step kecuali checkout & setup Flutter.
 
-3. **`pubspec.lock` dan folder `coverage/` tidak di-commit.**
-   - Solusi: `coverage/` sudah ada di `.gitignore`; `pubspec.lock` mengikuti pola minggu-minggu sebelumnya (tidak di-commit untuk project aplikasi praktikum).
+3. **Artifact path harus menyertakan folder prefix karena runner berada di root repo.**
+   - Solusi: gunakan path lengkap `13-week-13-ci-cd-automation/build/app/outputs/...` alih-alih path relatif.
 
-4. **Cache dengan TTL 5 menit tidak bisa menunggu expiry nyata di unit test.**
-   - Solusi: test memverifikasi cache-hit (tidak memanggil `fetchJson` ulang) dan jalur failure; skenario expiry dicatat sebagai temuan yang perlu dependency injection jam (`DateTime Function() now`) agar deterministik.
-
-## Temuan yang Belum Terselesaikan
-
-1. **`gemini_chat_repository_impl.dart` (0%)** — perlu `MockClient`/fake HTTP client untuk memverifikasi parsing respons Gemini serta penanganan status 401/403/429/timeout.
-2. **`secure_ai_key_repository.dart` & `token_store.dart` (0% / 14.3%)** — perlu mock method channel `flutter_secure_storage` atau pengujian integration.
-3. **`push_service.dart` (0%)** — bergantung Firebase Messaging & local notifications; cocok diuji lewat integration/manual test dengan Firebase.
-4. **`announcement_page.dart` (0%)** — halaman detail pengumuman belum punya widget test.
-5. **Jalur refresh auth (`auth_repository_impl.dart`, 8.3%)** — belum diuji; `auth_providers.dart` juga baru sebagian kecil tercakup.
-6. **Integration test belum dieksekusi** — menunggu perangkat/emulator Android.
-7. **Expiry cache TTL 5 menit** — belum diuji deterministik karena belum ada injeksi jam.
+4. **Workflow belum dijalankan karena branch `feat/ci-cd-automation` belum di-push (workflow hanya trigger pada `develop` & `main`).**
+   - Solusi: setelah merge ke `develop`, workflow akan otomatis berjalan. Screenshot hasil workflow akan diambil setelah merge.
 
 ## Checklist Verifikasi Mandiri
 
-- [x] Unit test untuk logika dan kasus tepi fitur utama (login, get announcements, search, save/mask API key, ask assistant, cache repository).
-- [x] Widget test untuk tampilan & interaksi fitur utama (login/redirect, search empty state, chat, AI settings) termasuk input tidak valid dan error.
-- [x] Dependensi eksternal dipisahkan menggunakan fake repository.
-- [x] Satu integration test alur utama ditulis di `integration_test/app_test.dart`.
-- [x] `flutter analyze` bersih dari error/warning (4 info gaya kode).
-- [x] `flutter test --coverage` hijau (44 test lulus) dengan coverage 61.6% tercatat.
-- [x] Skenario, hasil test/analyze/coverage, dan temuan belum terselesaikan dicatat di README + `docs/testing-report.md`.
+- [x] Workflow file `.github/workflows/flutter-ci.yml` dibuat dengan format, analyze, test, build APK & AAB.
+- [x] Event trigger: push & pull_request ke `develop` & `main`, plus `workflow_dispatch`.
+- [x] Permissions: `contents: read` (principle of least privilege).
+- [x] Concurrency: cancel-in-progress untuk menghindari duplicate runs.
+- [x] Artifact upload: APK & AAB dengan retention 7 hari.
+- [x] Versioning: `1.0.1+2` (semantic versioning dengan build number increment).
+- [x] Pemeriksaan lokal: `dart format`, `flutter analyze --fatal-infos`, `flutter test` lulus.
+- [x] Dokumentasi: `docs/ci-cd-report.md` lengkap dengan risk assessment & troubleshooting.
+- [x] README menjelaskan pipeline, versioning, artifacts, security, cara menjalankan.
 - [x] Refleksi 3 pertanyaan jobsheet dijawab.
-- [ ] Integration test dieksekusi di perangkat/emulator (terkendala: tidak ada device terhubung).
-- [ ] Screenshot `flutter test --coverage` di `screenshots/flutter-test-coverage.png` (menunggu screenshot dari mahasiswa).
+- [ ] Workflow berhasil dijalankan & artifacts ter-upload (pending: menunggu push & merge).
+- [ ] Screenshot workflow run & artifacts download (pending: menunggu workflow selesai).
 
 ## Refleksi
 
-1. **Bug apa yang paling mungkin terlewat tanpa pengujian yang Anda tulis?**
+1. **Masalah apa yang ditemukan otomatis sebelum perubahan di-merge?**
 
-   **Jawaban:** Bug yang paling mungkin terlewat adalah **regresi pada logika fallback offline dan validasi input API key**. Tanpa unit test `AskCampusAssistant`, perubahan kecil (misal: lupa menangani reply AI yang kosong/spasi, atau exception dari HTTP client) bisa membuat chat menampilkan bubble kosong atau crash, dan bug ini hanya muncul saat layanan AI sedang bermasalah — kondisi yang jarang terjadi saat demo manual. Hal yang sama berlaku untuk `SaveAiApiKey`: tanpa test, validasi panjang minimal 20 karakter dan trim bisa rusak tanpa disadari, sehingga API key tidak valid tersimpan atau key valid ditolak. Selain itu, **cache TTL di `AnnouncementRepositoryImpl`** rawan regresi (misal: lupa menyimpan timestamp atau salah kondisi cache-hit) yang dampaknya hanya terasa sebagai request berlebih, bukan error yang terlihat mata. Pengujian widget untuk chat dan AI settings juga menangkap bug UI seperti pesan error yang tidak muncul atau status key yang tidak tersamarkan.
+   **Jawaban:** Pipeline CI menemukan masalah **sebelum merge** sehingga mencegah kode yang rusak masuk ke branch utama:
+   
+   - **Format yang tidak konsisten** (spasi, indentasi, trailing comma) → `dart format --set-exit-if-changed` mendeteksi dan menolak commit yang belum diformat, memaksa developer menjalankan `dart format .` lokal terlebih dahulu.
+   - **Analyze errors & warnings** (unused imports, type errors, null safety violations) → `flutter analyze --fatal-infos` men-treat bahkan info kecil seperti `prefer_initializing_formals` atau `unnecessary_underscores` sebagai error, memastikan kode mengikuti best practices.
+   - **Test regresi** (bug baru yang merusak test existing) → `flutter test` menjalankan 44 test unit+widget, langsung mendeteksi jika perubahan kode merusak logika/UI yang sudah teruji.
+   - **Build failures** (dependency conflict, gradle error, missing asset) → `flutter build apk/appbundle` mendeteksi masalah kompilasi atau konfigurasi Android yang tidak terlihat saat `flutter run` di mode debug.
+   
+   Tanpa CI, masalah ini hanya terdeteksi saat review manual (bisa terlewat) atau saat merge sudah terjadi (terlambat, perlu revert). **CI membuat quality gate otomatis yang konsisten** — tidak ada "lupa jalankan test" atau "di device saya berhasil" yang lolos ke production.
 
-2. **Bagian mana yang perlu fake, dan bagaimana fake itu membuat pengujian lebih konsisten?**
+2. **Informasi apa yang Anda butuhkan untuk menyelidiki build yang gagal?**
 
-   **Jawaban:** Bagian yang perlu fake adalah semua **dependensi eksternal dan platform**: repository yang melakukan network/API call (`AnnouncementRepository`, `AiChatRepository`, `AuthRepository`), penyimpanan aman/plugin platform (`AiKeyRepository`, `TokenStore`), serta callback HTTP (`fetchJson` pada `AnnouncementRepositoryImpl`). Fake membuat pengujian konsisten karena: (a) **deterministik** — hasil selalu sama, tidak tergantung koneksi internet, rate limit Gemini, atau isi server; (b) **cepat** — tanpa `Future.delayed` 500ms atau round-trip network; (c) **bisa memicu jalur error** (exception, `NetworkFailure`, reply kosong, refresh gagal) yang sulit direproduksi dengan layanan asli; dan (d) **bisa memverifikasi interaksi** seperti jumlah pemanggilan `fetchJson` atau `askCalls` untuk memastikan cache benar-benar mencegah request ulang, serta argumen yang diteruskan (email yang sudah di-trim, key yang sudah di-trim).
+   **Jawaban:** Untuk troubleshooting build yang gagal, saya butuh:
+   
+   a. **Log lengkap per step** (dari GitHub Actions UI) → klik job yang gagal, lihat step mana yang error (format? analyze? test? build?), baca error message lengkap (line number, file, stack trace).
+   
+   b. **Commit SHA & branch** → untuk reproduce lokal dengan `git checkout <SHA>`, jalankan perintah yang sama yang gagal di CI (`flutter analyze`, `flutter test`, dll.).
+   
+   c. **Diff perubahan** (Files changed tab di PR) → untuk identifikasi apakah failure disebabkan oleh perubahan di PR ini atau masalah pre-existing yang baru ketahuan.
+   
+   d. **Environment context** (Flutter version, Dart version, dependencies) → workflow menggunakan Flutter `stable`, tapi kadang failure disebabkan oleh perbedaan versi SDK atau package. Log step "Setup Flutter" menunjukkan versi eksak yang dipakai.
+   
+   e. **Previous successful run** (untuk comparison) → jika build tiba-tiba gagal tanpa perubahan kode (transient error seperti network timeout, pub.dev down), bandingkan dengan run sebelumnya yang sukses untuk memastikan bukan masalah kode.
+   
+   f. **Artifact dari run sebelumnya** (jika build sempat berhasil sebagian) → misalnya analyze lulus tapi test gagal, download artifact untuk verifikasi manual apakah APK masih bisa diinstall meski test gagal.
+   
+   **Workflow log adalah sumber kebenaran** — semua perintah tercatat dengan output lengkap, berbeda dengan "di local saya berhasil" yang tidak reproducible.
 
-3. **Apa perbedaan nilai yang diberikan pengujian widget dan pengujian integrasi pada fitur Anda?**
+3. **Bagian mana yang masih perlu persetujuan atau pemeriksaan manual sebelum rilis?**
 
-   **Jawaban:** **Widget test** memberi nilai pada verifikasi **satu halaman/komponen secara terisolasi**: apakah tampilan muncul (empty state, status key tersamarkan), apakah interaksi user bekerja (ketik lalu tekan kirim/delete), dan apakah state error ditampilkan (snackbar, ikon offline). Test ini cepat dan presisi untuk regresi UI, tetapi memakai override provider/fake sehingga tidak menguji keterhubungan antar halaman maupun implementasi provider asli. **Integration test** memberi nilai pada verifikasi **alur end-to-end yang nyata**: aplikasi dijalankan penuh (`app.main()`), melibatkan GoRouter, state provider asli, dan transisi antar halaman — dari halaman login (redirect karena belum login), login berhasil, tampil daftar pengumuman, filter pencarian, pindah ke chat, sampai mengirim pertanyaan dan menerima balasan. Integration test menangkap bug integrasi yang tidak terlihat di widget test (misal: route salah, provider tidak ter-override dengan benar, atau state tidak terbawa antar halaman), tetapi lebih lambat dan butuh device/emulator sehingga jumlahnya cukup satu skenario utama.
+   **Jawaban:** Meski CI otomatis, **rilis ke production tetap perlu human approval** untuk bagian-bagian ini:
+   
+   a. **Signing production keystore** — workflow ini menggunakan debug signing. Sebelum rilis ke Play Store, perlu inject production keystore (dari GitHub Secret) dan verifikasi signature valid. **Risk:** keystore yang salah/bocor bisa buat aplikasi tidak bisa diupdate.
+   
+   b. **Manual testing di device** — CI menjalankan test unit+widget (44 test), tapi **tidak menjalankan integration test** (butuh emulator/device) dan **tidak menguji di berbagai ukuran layar/OS version** (Pixel 5 vs Samsung Galaxy vs Oppo). Bug UI atau performa yang device-specific tidak terdeteksi CI. Perlu QA manual atau cloud testing (Firebase Test Lab).
+   
+   c. **Review changelog & version** — apakah version bump sudah benar (1.0.1 → 1.0.2 untuk patch, → 1.1.0 untuk fitur)? Apakah commit messages sudah jelas untuk user (changelog)?
+   
+   d. **Security audit** — apakah ada secret yang bocor di commit history? Apakah dependency baru punya CVE (vulnerability)? CI tidak menjalankan security scan otomatis.
+   
+   e. **Play Store metadata** — deskripsi aplikasi, screenshot, privacy policy, target audience. CI hanya menghasilkan APK/AAB, tidak mengurus konten Play Store.
+   
+   f. **Rollout strategy** — rilis langsung 100% user atau staged rollout (10% → 50% → 100%)? Jika ada bug kritis, perlu rollback cepat. Workflow ini **tidak deploy otomatis** — artifact hanya disimpan untuk review, bukan langsung ke Play Store.
+   
+   **Pipeline CI/CD yang ideal:** CI otomatis (format/analyze/test/build) → human approval → CD otomatis (upload ke Play Store internal track) → staged rollout dengan monitoring. Week 13 ini baru cover **CI only** (continuous integration), **CD** (continuous deployment) masih manual.
+
+## Referensi
+
+- [GitHub Actions documentation](https://docs.github.com/actions)
+- [Flutter CI/CD best practices](https://docs.flutter.dev/deployment/cd)
+- [Semantic Versioning](https://semver.org/)
+- [Android app signing](https://docs.flutter.dev/deployment/android#signing-the-app)
+- [GitHub Secrets management](https://docs.github.com/actions/security-guides/using-secrets-in-github-actions)
+- [actions/checkout](https://github.com/actions/checkout)
+- [subosito/flutter-action](https://github.com/subosito/flutter-action)
+- [actions/upload-artifact](https://github.com/actions/upload-artifact)

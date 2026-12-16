@@ -23,10 +23,22 @@ class AnnouncementRepositoryImpl implements AnnouncementRepository {
       await Future.delayed(const Duration(milliseconds: 300));
       final mockData = [
         Announcement(
-          id: 3,
+          id: 1,
           title: 'Jadwal kuliah berubah',
           body: 'Kelas Mobile pindah ke Ruang A2 pukul 13.00.',
           publishedAt: DateTime.now(),
+        ),
+        Announcement(
+          id: 2,
+          title: 'Pendaftaran KRS semester genap',
+          body: 'Pendaftaran KRS dibuka sampai 15 Januari 2027.',
+          publishedAt: DateTime.now().subtract(const Duration(days: 1)),
+        ),
+        Announcement(
+          id: 3,
+          title: 'Libur semester',
+          body: 'Libur semester dimulai 20 Desember 2026.',
+          publishedAt: DateTime.now().subtract(const Duration(days: 2)),
         ),
       ];
       return (items: mockData, failure: null);

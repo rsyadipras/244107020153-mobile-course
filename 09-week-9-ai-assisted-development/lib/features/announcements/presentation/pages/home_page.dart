@@ -12,7 +12,8 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(announcementsProvider);
+    final state = ref.watch(filteredAnnouncementsProvider);
+    final query = ref.watch(announcementSearchQueryProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -38,30 +39,63 @@ class HomePage extends ConsumerWidget {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 12),
+            TextField(
+              key: const Key('search-announcement-field'),
+              onChanged: (value) => ref
+                  .read(announcementSearchQueryProvider.notifier)
+                  .setQuery(value),
+              decoration: const InputDecoration(
+                labelText: 'Cari pengumuman',
+                hintText: 'Ketik judul pengumuman',
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
             state.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (err, _) => Center(child: Text('Gagal memuat: $err')),
-              data: (items) => Column(
-                children: items.map((item) {
-                  return Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.notifications_active_outlined),
-                      title: Text(item.title),
-                      subtitle: Text(
-                        '${item.body}\n${formatDate(item.publishedAt)}',
+              data: (items) {
+                if (items.isEmpty) {
+                  final trimmedQuery = query.trim();
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      child: Text(
+                        trimmedQuery.isEmpty
+                            ? 'Belum ada pengumuman.'
+                            : 'Tidak ada pengumuman yang cocok dengan '
+                                  '"$trimmedQuery".',
+                        textAlign: TextAlign.center,
                       ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () =>
-                          context.go(AppRoutes.announcement('${item.id ?? 1}')),
                     ),
                   );
-                }).toList(),
-              ),
+                }
+                return Column(
+                  children: items.map((item) {
+                    return Card(
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.notifications_active_outlined,
+                        ),
+                        title: Text(item.title),
+                        subtitle: Text(
+                          '${item.body}\n${formatDate(item.publishedAt)}',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.go(
+                          AppRoutes.announcement('${item.id ?? 1}'),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
             ),
             const SizedBox(height: 24),
             const Text(
-              'Praktikum Clean Architecture Feature-First aktif: '
-              'Fitur Auth dan Announcements terisolasi rapi.',
+              'Praktikum AI-Assisted Development: '
+              'fitur pencarian pengumuman aktif di domain use case.',
             ),
           ],
         ),

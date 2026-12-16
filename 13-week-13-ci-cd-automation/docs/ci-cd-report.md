@@ -214,6 +214,15 @@ Jika salah satu perintah gagal, perbaiki sebelum commit/push.
 - Klik tombol **"Re-run jobs"** di halaman workflow run (jika failure karena transient error seperti network timeout)
 - Atau trigger manual via **workflow_dispatch** (tab Actions → pilih workflow → "Run workflow")
 
+### Hasil Run Aktual
+
+| Run | Commit | Status | Catatan |
+| --- | --- | --- | --- |
+| [49925243014](https://github.com/rsyadipras/244107020153-mobile-course/actions/runs/49925243014) | `48a283f` | ❌ failure | Gagal di step **Check formatting** (7 file belum diformat), step setelahnya skipped |
+| [49926268246](https://github.com/rsyadipras/244107020153-mobile-course/actions/runs/49926268246) | `88e90ea` | ✅ success | Semua step hijau, artifact `android-builds` (~74 MB) ter-upload |
+
+**Analisis kegagalan pertama:** step `Check formatting` memakai `dart format --output=none --set-exit-if-changed .` yang hanya memeriksa (tidak menulis). Pemeriksaan lokal saat itu hanya mencakup folder `lib`, sehingga 4 file di `test/` dan beberapa file `lib/` yang berubah akibat perbaikan analyze belum terformat. Perbaikan: jalankan `dart format .` (menulis perubahan) lalu commit. Pipeline berikutnya lulus penuh — ini contoh nyata manfaat CI sebagai *quality gate*: masalah terdeteksi otomatis sebelum masuk ke branch utama.
+
 ## 9. Next Steps (Future Improvements)
 
 1. **Code coverage upload:**

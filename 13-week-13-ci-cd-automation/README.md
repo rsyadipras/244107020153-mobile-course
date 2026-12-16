@@ -338,29 +338,55 @@ Workflow akan berjalan otomatis saat:
 
 ### Workflow Run
 
-> Screenshot workflow run akan ditambahkan di `screenshots/github-actions-workflow.png` (menunggu workflow dijalankan setelah push).
+Workflow **Flutter CI** berhasil dijalankan pada branch `develop`:
 
-**Expected output:**
+| Item | Nilai |
+| --- | --- |
+| Commit | `88e90ea` — `fix(week13): apply dart format so CI formatting check passes` |
+| Run URL | https://github.com/rsyadipras/244107020153-mobile-course/actions/runs/49926268246 |
+| Status | ✅ **success** (semua step hijau) |
 
-- ✅ Check formatting — passed
-- ✅ Analyze code — passed (0 issues)
-- ✅ Run tests with coverage — passed (44 tests)
-- ✅ Build APK — passed
-- ✅ Build App Bundle — passed
-- ✅ Upload artifacts — passed
+Hasil setiap step (dari GitHub Actions API):
+
+| Step | Status |
+| --- | --- |
+| Set up job | ✅ success |
+| actions/checkout@v4 | ✅ success |
+| subosito/flutter-action@v2 | ✅ success |
+| Get dependencies | ✅ success |
+| Check formatting | ✅ success |
+| Analyze code | ✅ success (0 issues) |
+| Run tests with coverage | ✅ success (44 test) |
+| Build APK | ✅ success |
+| Build App Bundle | ✅ success |
+| Upload artifacts | ✅ success |
+
+> Screenshot halaman workflow run: `screenshots/github-actions-workflow.png`
 
 ### Artifacts
 
-> Screenshot artifacts download akan ditambahkan di `screenshots/github-actions-artifacts.png`.
+Artifact berhasil ter-upload oleh step `Upload artifacts`:
 
-Expected artifacts:
-- `android-builds.zip` (~90-130 MB)
-  - `app-release.apk` (~50-70 MB)
-  - `app-release.aab` (~40-60 MB)
+| Item | Nilai |
+| --- | --- |
+| Nama artifact | `android-builds` |
+| Ukuran | 77.817.782 byte (~74 MB, zip berisi APK + AAB) |
+| Retention | 7 hari |
+
+Isi artifact:
+- `app-release.apk` — APK release untuk install langsung / testing internal
+- `app-release.aab` — App Bundle untuk upload ke Play Store
+
+> Screenshot section Artifacts: `screenshots/github-actions-artifacts.png`
 
 ### Commit History
 
 ```
+88e90ea fix(week13): apply dart format so CI formatting check passes
+48a283f Merge branch 'feat/ci-cd-automation' into develop
+ac5d10b docs: update progress badge to week 13
+bdd618a docs(week13): add CI/CD documentation and workflow guide
+5ac4a27 fix(week13): resolve analyze infos and format for CI strict mode
 19a7734 chore(week13): bump version to 1.0.1+2 for CI/CD demo
 7ad33f6 feat(week13): add GitHub Actions CI/CD workflow
 57fbe82 chore(week13): setup project campus_notify from week 12
@@ -378,8 +404,17 @@ Expected artifacts:
 3. **Artifact path harus menyertakan folder prefix karena runner berada di root repo.**
    - Solusi: gunakan path lengkap `13-week-13-ci-cd-automation/build/app/outputs/...` alih-alih path relatif.
 
-4. **Workflow belum dijalankan karena branch `feat/ci-cd-automation` belum di-push (workflow hanya trigger pada `develop` & `main`).**
-   - Solusi: setelah merge ke `develop`, workflow akan otomatis berjalan. Screenshot hasil workflow akan diambil setelah merge.
+4. **Workflow hanya trigger pada branch `develop` & `main`, jadi tidak berjalan saat masih di branch fitur.**
+   - Solusi: merge ke `develop` lalu push; workflow otomatis berjalan pada commit merge.
+
+5. **CI run pertama (`48a283f`) gagal di step `Check formatting` sehingga analyze, test, dan build ter-skip.**
+   - **Penyebab:** `dart format --output=none --set-exit-if-changed .` hanya **memeriksa** format, tidak menuliskan perubahan. Saat itu 7 file masih belum terformat (`home_page.dart`, `gemini_chat_repository_impl.dart`, `chat_providers.dart`, `main.dart`, `ai_settings_page_widget_test.dart`, `mask_api_key_test.dart`, `save_ai_api_key_test.dart`), padahal pemeriksaan lokal sebelumnya hanya dijalankan pada folder `lib`.
+   - **Solusi:** jalankan `dart format .` (tanpa `--output=none`) agar file benar-benar diformat, verifikasi ulang dengan `dart format --output=none --set-exit-if-changed .` (hasil `0 changed`, exit 0), lalu commit `fix(week13): apply dart format so CI formatting check passes`.
+   - **Hasil:** run berikutnya (`88e90ea`) lulus di semua step.
+   - **Pelajaran:** jalankan pemeriksaan format pada **seluruh project** (termasuk `test/`), dan gunakan perintah yang sama persis dengan CI.
+
+6. **Log job GitHub Actions tidak bisa diunduh tanpa autentikasi admin.**
+   - Solusi: gunakan GitHub REST API untuk membaca status run/job/step (`/actions/runs`, `/actions/runs/{id}/jobs`, `/actions/runs/{id}/artifacts`) sehingga bisa memastikan step mana yang gagal tanpa membuka log.
 
 ## Checklist Verifikasi Mandiri
 
@@ -393,8 +428,9 @@ Expected artifacts:
 - [x] Dokumentasi: `docs/ci-cd-report.md` lengkap dengan risk assessment & troubleshooting.
 - [x] README menjelaskan pipeline, versioning, artifacts, security, cara menjalankan.
 - [x] Refleksi 3 pertanyaan jobsheet dijawab.
-- [ ] Workflow berhasil dijalankan & artifacts ter-upload (pending: menunggu push & merge).
-- [ ] Screenshot workflow run & artifacts download (pending: menunggu workflow selesai).
+- [x] Workflow berhasil dijalankan di GitHub Actions & semua step hijau (`88e90ea`).
+- [x] Artifact `android-builds` (~74 MB) ter-upload dan dapat diunduh dari halaman run.
+- [ ] Screenshot workflow run & artifacts download (menunggu screenshot dari user).
 
 ## Refleksi
 

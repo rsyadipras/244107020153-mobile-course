@@ -7,7 +7,7 @@ import '../../domain/usecases/get_announcements.dart';
 import '../../domain/usecases/search_announcements.dart';
 
 final announcementRepositoryProvider = Provider<AnnouncementRepository>((ref) {
-  return const AnnouncementRepositoryImpl();
+  return AnnouncementRepositoryImpl();
 });
 
 final getAnnouncementsProvider = Provider<GetAnnouncements>((ref) {

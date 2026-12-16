@@ -90,7 +90,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                     itemCount: messages.length,
                     itemBuilder: (context, index) {
                       final message = messages[index];
-                      return _MessageBubble(message: message);
+                      return RepaintBoundary(
+                        child: _MessageBubble(message: message),
+                      );
                     },
                   ),
           ),

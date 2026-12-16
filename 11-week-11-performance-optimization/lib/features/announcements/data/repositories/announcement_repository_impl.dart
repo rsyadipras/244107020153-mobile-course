@@ -4,19 +4,36 @@ import '../../domain/repositories/announcement_repository.dart';
 import '../models/announcement_model.dart';
 
 class AnnouncementRepositoryImpl implements AnnouncementRepository {
-  const AnnouncementRepositoryImpl({this.fetchJson});
+  AnnouncementRepositoryImpl({this.fetchJson});
 
   final Future<List<Map<String, Object?>>> Function()? fetchJson;
+
+  /// Cache in-memory untuk strategi stale-while-revalidate.
+  /// Data disimpan sebagai hasil terakhir agar tidak fetch ulang terus-menerus.
+  List<Announcement>? _cacheItems;
+  DateTime? _cacheTime;
+  static const _cacheTtl = Duration(minutes: 5);
+
+  bool get _hasFreshCache {
+    if (_cacheItems == null || _cacheTime == null) return false;
+    return DateTime.now().difference(_cacheTime!) < _cacheTtl;
+  }
 
   @override
   Future<({List<Announcement> items, Failure? failure})>
   fetchAnnouncements() async {
+    // 1. Cache-first: jika cache masih segar, langsung kembalikan tanpa fetch.
+    if (_hasFreshCache) {
+      return (items: _cacheItems!, failure: null);
+    }
+
     try {
       if (fetchJson != null) {
         final rows = await fetchJson!();
         final items = rows
             .map((row) => AnnouncementModel.fromJson(row).toEntity())
             .toList();
+        _saveCache(items);
         return (items: items, failure: null);
       }
 
@@ -41,13 +58,23 @@ class AnnouncementRepositoryImpl implements AnnouncementRepository {
           publishedAt: DateTime.now().subtract(const Duration(days: 2)),
         ),
       ];
+      _saveCache(mockData);
       return (items: mockData, failure: null);
     } catch (error) {
+      // Fallback ke cache lama jika fetch gagal (stale data lebih baik daripada error).
+      if (_cacheItems != null) {
+        return (items: _cacheItems!, failure: null);
+      }
       return (
         items: const <Announcement>[],
         failure: NetworkFailure('Gagal memuat pengumuman: $error'),
       );
     }
+  }
+
+  void _saveCache(List<Announcement> items) {
+    _cacheItems = items;
+    _cacheTime = DateTime.now();
   }
 
   @override

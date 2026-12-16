@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/format.dart';
 import '../../../../routes.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../domain/entities/announcement.dart';
 import '../providers/announcement_providers.dart';
 
 class HomePage extends ConsumerWidget {
@@ -81,24 +82,14 @@ class HomePage extends ConsumerWidget {
                     ),
                   );
                 }
-                return Column(
-                  children: items.map((item) {
-                    return Card(
-                      child: ListTile(
-                        leading: const Icon(
-                          Icons.notifications_active_outlined,
-                        ),
-                        title: Text(item.title),
-                        subtitle: Text(
-                          '${item.body}\n${formatDate(item.publishedAt)}',
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.go(
-                          AppRoutes.announcement('${item.id ?? 1}'),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+                return ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    return _AnnouncementCard(item: item);
+                  },
                 );
               },
             ),
@@ -107,6 +98,29 @@ class HomePage extends ConsumerWidget {
               'Praktikum Integrasi Fitur AI: chat asisten kampus dengan Gemini API + fallback offline.',
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AnnouncementCard extends StatelessWidget {
+  const _AnnouncementCard({required this.item});
+
+  final Announcement item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.notifications_active_outlined),
+        title: Text(item.title),
+        subtitle: Text(
+          '${item.body}\n${formatDate(item.publishedAt)}',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.go(
+          AppRoutes.announcement('${item.id ?? 1}'),
         ),
       ),
     );

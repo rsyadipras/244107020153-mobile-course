@@ -158,19 +158,18 @@ Dijalankan dari `08-week-8-mid-project-review` pada branch
 - [x] Review mandiri (self-review) dan review awal AI terdokumentasi.
 - [x] Screenshot `flutter-analyze-test.png`, `issue.png`, `ci-action.png` tersedia.
 - [ ] Screenshot `app-login-validation.png` diambil pengguna.
-- [ ] Issue #1 ditutup manual di GitHub.
+- [x] Issue #1 ditutup manual di GitHub (Done).
 - [ ] Review sejawat manusia (tidak tersedia; diganti self-review + review AI).
 
 ## 7. Peta Issue / PR
 
 | Item | Status | Tautan |
 | --- | --- | --- |
-| Issue #1 validasi login | Dibuat (masih open) | https://github.com/rsyadipras/244107020153-mobile-course/issues/1 |
+| Issue #1 validasi login | Ditutup (Done) | https://github.com/rsyadipras/244107020153-mobile-course/issues/1 |
 | PR #2 `feat/login-validation` | Merged ke `develop` (commit `8f789aa`) | https://github.com/rsyadipras/244107020153-mobile-course/pull/2 |
 | CI workflow | Hijau pada PR #2 | `.github/workflows/ci.yml`, bukti `screenshots/ci-action.png` |
 | Review | Mandiri (self-review) + review awal AI (tidak ada reviewer sejawat) | Bagian 4 di dokumen ini dan `docs/ai-review-vs-keputusan.md` |
 
-> Catatan: issue #1 belum tertutup otomatis meski PR memuat `Closes #1`.
-> Tutup manual di GitHub setelah verifikasi. Tidak ada reviewer sejawat yang
-> tersedia sehingga review dilakukan mandiri (self-review) dan dibantu review
-> awal AI yang telah diverifikasi.
+> Catatan: issue #1 sudah ditutup manual (Done) setelah verifikasi. Tidak ada
+> reviewer sejawat yang tersedia sehingga review dilakukan mandiri (self-review)
+> dan dibantu review awal AI yang telah diverifikasi.

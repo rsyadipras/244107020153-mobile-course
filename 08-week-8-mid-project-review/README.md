@@ -86,12 +86,11 @@ Setelah menyelesaikan codelab ini, mahasiswa mampu:
 
 | Item | Status | Tautan |
 | --- | --- | --- |
-| Issue validasi login | Dibuat (open, perlu ditutup manual) | https://github.com/rsyadipras/244107020153-mobile-course/issues/1 |
+| Issue validasi login | Ditutup (Done) | https://github.com/rsyadipras/244107020153-mobile-course/issues/1 |
 | PR `feat/login-validation` | Merged ke `develop` (`8f789aa`) | https://github.com/rsyadipras/244107020153-mobile-course/pull/2 |
 | CI | Hijau pada PR #2 | `.github/workflows/ci.yml` |
 
-> Issue #1 belum tertutup otomatis meski PR memuat `Closes #1`; tutup manual di
-> GitHub setelah verifikasi.
+> Issue #1 sudah ditutup manual setelah verifikasi.
 
 ## Fitur Utama
 

@@ -361,7 +361,7 @@ Hasil setiap step (dari GitHub Actions API):
 | Build App Bundle | ✅ success |
 | Upload artifacts | ✅ success |
 
-> Screenshot halaman workflow run: `screenshots/github-actions-workflow.png`
+> **Catatan bukti:** screenshot halaman workflow run tidak disertakan (dilewati). Verifikasi dapat dilakukan langsung melalui tautan run di atas; status tiap step dicatat pada tabel sebelumnya.
 
 ### Artifacts
 
@@ -377,7 +377,7 @@ Isi artifact:
 - `app-release.apk` — APK release untuk install langsung / testing internal
 - `app-release.aab` — App Bundle untuk upload ke Play Store
 
-> Screenshot section Artifacts: `screenshots/github-actions-artifacts.png`
+> **Catatan bukti:** screenshot section Artifacts tidak disertakan (dilewati); nama, ukuran, dan isi artifact di atas dibaca dari GitHub Actions API.
 
 ### Commit History
 
@@ -430,7 +430,7 @@ bdd618a docs(week13): add CI/CD documentation and workflow guide
 - [x] Refleksi 3 pertanyaan jobsheet dijawab.
 - [x] Workflow berhasil dijalankan di GitHub Actions & semua step hijau (`88e90ea`).
 - [x] Artifact `android-builds` (~74 MB) ter-upload dan dapat diunduh dari halaman run.
-- [ ] Screenshot workflow run & artifacts download (menunggu screenshot dari user).
+- [ ] Screenshot workflow run & artifacts download (dilewati; bukti berupa tautan run + data dari Actions API).
 
 ## Refleksi
 

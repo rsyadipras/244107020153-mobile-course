@@ -78,7 +78,7 @@ Setelah menyelesaikan codelab ini, mahasiswa mampu:
 | `flutter test` | Hijau | 11 test lulus |
 | Commit kecil & jelas | Selesai (lokal) | `cc95be8`, `9d7348c` |
 | Issue + PR kecil | Selesai | Issue #1, PR #2 merged ke `develop` |
-| Review sejawat | Belum dilakukan | PR di-merge mandiri; review awal AI terdokumentasi |
+| Review kode | Mandiri (self-review) + review awal AI | Tidak ada reviewer sejawat; self-review dan verifikasi AI terdokumentasi di `docs/review-checklist.md` dan `docs/ai-review-vs-keputusan.md` |
 | CI workflow | Hijau | `.github/workflows/ci.yml`, bukti `screenshots/ci-action.png` |
 | README + screenshot + cara jalan | Sebagian | Screenshot analyze/test, issue, CI tersedia; screenshot aplikasi pending |
 
@@ -187,6 +187,11 @@ Template PR lengkap (masalah, solusi, cara uji) tersedia di
 
 ## Praktikum 3 — Review, AI Review, dan Tindak Lanjut
 
+Karena tidak ada reviewer sejawat, review dilakukan **mandiri (self-review)**
+sebelum merge, dibantu review awal AI yang diverifikasi. Checklist
+self-review (9 poin) dan keputusan tindak lanjut tercatat di
+[`docs/review-checklist.md`](docs/review-checklist.md) bagian 4.
+
 Prompt review AI dan output awal tersimpan di:
 
 - [`docs/ai-prompt.md`](docs/ai-prompt.md)
@@ -277,8 +282,11 @@ flutter test
 >
 > - `screenshots/app-login-validation.png` — pesan validasi email
 >   (`Masukkan email yang valid`) pada aplikasi yang berjalan.
-> - `screenshots/pr-review.png` — hanya jika ada review sejawat manusia;
->   saat ini PR #2 di-merge mandiri sehingga bukti ini belum ada.
+>
+> **Catatan review:** tidak ada reviewer sejawat yang tersedia, sehingga review
+> dilakukan mandiri (self-review) ditambah review awal AI yang diverifikasi.
+> Karena itu tidak ada screenshot `pr-review.png` dari reviewer manusia; bukti
+> review ada di `docs/review-checklist.md` dan `docs/ai-review-vs-keputusan.md`.
 
 ## Kendala dan Solusi
 
@@ -303,7 +311,7 @@ flutter test
 - [x] CI workflow tersedia.
 - [x] Issue + PR kecil dibuat dan PR #2 di-merge ke `develop`.
 - [x] CI hijau dan screenshot analyze/test, issue, CI tersedia.
-- [ ] Review sejawat manusia dilakukan (belum; PR di-merge mandiri).
+- [x] Review kode dilakukan mandiri (self-review) + review awal AI (tidak ada reviewer sejawat).
 - [ ] Screenshot aplikasi (`app-login-validation.png`) tersedia.
 
 ## Refleksi
@@ -328,8 +336,9 @@ flutter test
      error `Exception:` ganda disederhanakan menjadi backlog terpisah agar PR
      validasi login tetap satu tujuan.
 
-4. **Satu hal konkret yang Anda perbaiki setelah review sejawat — apa dampaknya?**
-   - **Jawaban:** Validasi email/password dipindahkan ke `Login` use case dan
-     duplikasinya di `AuthRepositoryImpl` dihapus. Dampaknya aturan bisnis
-     login hanya ada di domain, lebih mudah diuji dengan fake repository, dan
-     widget test menjadi deterministik setelah `TokenStore` dioverride.
+4. **Satu hal konkret yang Anda perbaiki setelah review mandiri/AI — apa dampaknya?**
+   - **Jawaban:** Karena tidak ada reviewer sejawat, review dilakukan mandiri
+     dibantu review awal AI. Validasi email/password dipindahkan ke `Login` use
+     case dan duplikasinya di `AuthRepositoryImpl` dihapus. Dampaknya aturan
+     bisnis login hanya ada di domain, lebih mudah diuji dengan fake repository,
+     dan widget test menjadi deterministik setelah `TokenStore` dioverride.

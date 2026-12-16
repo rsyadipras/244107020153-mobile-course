@@ -71,7 +71,8 @@ Get-ChildItem -Recurse -Filter *.dart 08-week-8-mid-project-review\lib\features 
 ## Catatan Kejujuran
 
 - Review AI di atas adalah review awal (sesuai peran AI di jobsheet Minggu 8),
-  bukan pengganti review sejawat manusia. Status review sejawat dan PR GitHub
-  dicatat terpisah di [`review-checklist.md`](review-checklist.md).
+  bukan pengganti review sejawat manusia. Karena tidak ada reviewer sejawat,
+  review dilakukan mandiri (self-review) + review awal AI; statusnya dicatat
+  apa adanya di [`review-checklist.md`](review-checklist.md).
 - Tidak ada bukti dashboard/PR yang dibuat-buat. Screenshot yang belum diambil
   pengguna ditandai sebagai pending di README.

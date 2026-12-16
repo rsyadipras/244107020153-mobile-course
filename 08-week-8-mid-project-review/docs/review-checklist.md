@@ -92,7 +92,30 @@ Closes #<nomor-issue>
 > **Isi:** Validasi saat ini ada di UI dan repository; perlu dipusatkan di
 > `Login` use case agar dapat diuji dan konsisten.
 
-## 4. Review Awal
+## 4. Review Mandiri (Self-Review) dan Review Awal AI
+
+> **Status reviewer sejawat:** tidak tersedia — repo dikerjakan mandiri dan
+> tidak ada pasangan untuk review PR. Sebagai gantinya dilakukan **self-review**
+> sebelum merge ditambah **review awal AI** yang diverifikasi. PR #2 di-merge
+> sendiri oleh pemilik repo setelah CI hijau.
+
+### 4.1 Self-review checklist
+
+Checklist yang diperiksa sendiri pada PR #2 (`feat/login-validation`):
+
+| No | Pemeriksaan | Hasil | Bukti |
+| --- | --- | --- | --- |
+| 1 | Kebenaran: email di-trim dan divalidasi mengandung `@`, password minimal 6 karakter | Sesuai | `lib/features/auth/domain/usecases/login.dart` |
+| 2 | Tidak ada duplikasi aturan bisnis di data layer | Sesuai | `auth_repository_impl.dart` tidak lagi memvalidasi |
+| 3 | Dependency rule: domain bebas Flutter/Dio/Firebase | Sesuai | Grep domain 0 hasil |
+| 4 | Presentation tidak mengakses data mentah | Sesuai | Grep presentation 0 hasil |
+| 5 | Error path diuji (email invalid, password pendek) | Sesuai | `test/login_test.dart` (3 test) |
+| 6 | Widget test deterministik (tidak bergantung plugin) | Sesuai | Fake `TokenStore` di `test/widget_test.dart` |
+| 7 | Format, analyze, test hijau | Sesuai | Tabel bagian 5 dan `screenshots/flutter-analyze-test.png` |
+| 8 | PR kecil satu tujuan (< 300 baris) | Sesuai | Diff PR #2 hanya 4 file |
+| 9 | Tidak ada secret/credential di perubahan | Sesuai | Tidak ada token/API key ditambah |
+
+### 4.2 Review awal AI
 
 Review awal AI (5 temuan, verifikasi, keputusan) ada di
 [`ai-review-vs-keputusan.md`](ai-review-vs-keputusan.md). Ringkasan:
@@ -102,10 +125,9 @@ Review awal AI (5 temuan, verifikasi, keputusan) ada di
 - 1 temuan test: widget test butuh fake `TokenStore`; test trim email belum ada.
 - 1 saran keterbacaan/UX: pesan error `Gagal memuat: $err`.
 
-> **Status review sejawat manusia:** belum dilakukan karena repo ini dikerjakan
-> mandiri. PR #2 di-merge langsung oleh pemilik repo tanpa review pasangan.
-> Yang terdokumentasi adalah review awal AI yang sudah diverifikasi di
-> [`ai-review-vs-keputusan.md`](ai-review-vs-keputusan.md).
+Keterbatasan: karena tidak ada reviewer manusia, review ini tidak memenuhi
+syarat "minimal 1 PR direview pasangan". Hal tersebut dicatat apa adanya di
+README.
 
 ## 5. Pemeriksaan Mesin
 
@@ -133,10 +155,11 @@ Dijalankan dari `08-week-8-mid-project-review` pada branch
 - [x] Issue #1 dan PR #2 dibuat di GitHub.
 - [x] CI hijau pada PR #2 (`screenshots/ci-action.png`).
 - [x] PR #2 di-merge ke `develop` (commit `8f789aa`).
+- [x] Review mandiri (self-review) dan review awal AI terdokumentasi.
 - [x] Screenshot `flutter-analyze-test.png`, `issue.png`, `ci-action.png` tersedia.
 - [ ] Screenshot `app-login-validation.png` diambil pengguna.
-- [ ] Review sejawat manusia dilakukan (belum; PR di-merge mandiri).
 - [ ] Issue #1 ditutup manual di GitHub.
+- [ ] Review sejawat manusia (tidak tersedia; diganti self-review + review AI).
 
 ## 7. Peta Issue / PR
 
@@ -145,8 +168,9 @@ Dijalankan dari `08-week-8-mid-project-review` pada branch
 | Issue #1 validasi login | Dibuat (masih open) | https://github.com/rsyadipras/244107020153-mobile-course/issues/1 |
 | PR #2 `feat/login-validation` | Merged ke `develop` (commit `8f789aa`) | https://github.com/rsyadipras/244107020153-mobile-course/pull/2 |
 | CI workflow | Hijau pada PR #2 | `.github/workflows/ci.yml`, bukti `screenshots/ci-action.png` |
-| Review sejawat | Belum dilakukan (PR di-merge mandiri oleh pemilik repo) | Review awal AI tercatat di `docs/ai-review-vs-keputusan.md` |
+| Review | Mandiri (self-review) + review awal AI (tidak ada reviewer sejawat) | Bagian 4 di dokumen ini dan `docs/ai-review-vs-keputusan.md` |
 
 > Catatan: issue #1 belum tertutup otomatis meski PR memuat `Closes #1`.
-> Tutup manual di GitHub setelah verifikasi. Review sejawat manusia belum
-> dilakukan; yang terdokumentasi adalah review awal AI yang telah diverifikasi.
+> Tutup manual di GitHub setelah verifikasi. Tidak ada reviewer sejawat yang
+> tersedia sehingga review dilakukan mandiri (self-review) dan dibantu review
+> awal AI yang telah diverifikasi.

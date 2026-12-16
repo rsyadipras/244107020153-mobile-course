@@ -12,12 +12,6 @@ class AuthRepositoryImpl implements AuthRepository {
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
-      if (!email.contains('@') || password.length < 6) {
-        return (
-          session: null,
-          failure: const AuthFailure('Email atau kata sandi tidak valid'),
-        );
-      }
       final session = AuthSession(
         access: 'mock-access-for-$email',
         refresh: 'mock-refresh-for-$email',

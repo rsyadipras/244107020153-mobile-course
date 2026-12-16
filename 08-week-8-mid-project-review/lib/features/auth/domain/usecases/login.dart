@@ -9,7 +9,15 @@ class Login {
   Future<({AuthSession? session, Failure? failure})> call({
     required String email,
     required String password,
-  }) {
-    return _repository.login(email: email, password: password);
+  }) async {
+    final normalizedEmail = email.trim();
+    if (!normalizedEmail.contains('@') || password.length < 6) {
+      return (
+        session: null,
+        failure: const AuthFailure('Email atau kata sandi tidak valid'),
+      );
+    }
+
+    return _repository.login(email: normalizedEmail, password: password);
   }
 }

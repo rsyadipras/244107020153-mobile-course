@@ -1,0 +1,92 @@
+name: Flutter CI - Week 14
+
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - '14-week-14-deployment-monitoring/**'
+      - '.github/workflows/flutter-ci-week14.yml'
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - '14-week-14-deployment-monitoring/**'
+      - '.github/workflows/flutter-ci-week14.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # AGP 9 menjalankan lint dengan API JDK 21; tanpa ini lintVitalRelease
+      # gagal dengan NoSuchMethodError (List.removeLast).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Get dependencies
+        run: flutter pub get
+        working-directory: 14-week-14-deployment-monitoring
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed .
+        working-directory: 14-week-14-deployment-monitoring
+
+      - name: Analyze code
+        run: flutter analyze --fatal-infos
+        working-directory: 14-week-14-deployment-monitoring
+
+      - name: Run tests
+        run: flutter test
+        working-directory: 14-week-14-deployment-monitoring
+
+      # google-services.json tidak di-commit karena memuat API key klien.
+      # Nilainya disimpan sebagai repository secret berisi base64 file tersebut.
+      - name: Prepare Firebase config
+        id: firebase
+        working-directory: 14-week-14-deployment-monitoring
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" | base64 -d > android/app/google-services.json
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secret GOOGLE_SERVICES_JSON belum diatur; build release dilewati."
+          fi
+
+      - name: Build APK (release)
+        if: steps.firebase.outputs.available == 'true'
+        run: flutter build apk --release
+        working-directory: 14-week-14-deployment-monitoring
+
+      - name: Build App Bundle (release)
+        if: steps.firebase.outputs.available == 'true'
+        run: flutter build appbundle --release
+        working-directory: 14-week-14-deployment-monitoring
+
+      - name: Upload beta candidate artifacts
+        if: steps.firebase.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: week14-beta-candidate
+          path: |
+            14-week-14-deployment-monitoring/build/app/outputs/flutter-apk/app-release.apk
+            14-week-14-deployment-monitoring/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7

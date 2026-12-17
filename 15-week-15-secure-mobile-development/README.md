@@ -222,6 +222,10 @@ Workflow: `.github/workflows/flutter-ci-week15.yml`
 | Artifact | `week15-release-hardened` (APK + AAB) dan `week15-obfuscation-symbols`, retention 7 hari |
 | Secret | `GOOGLE_SERVICES_JSON` (base64); tanpa secret, langkah build dilewati dengan warning |
 
+| Run CI terakhir | Hasil |
+| --- | --- |
+| Run `49984691127` — commit `0544b9c` (merge `feat/secure-mobile-development` ke `develop`) | ✅ success |
+
 ## Kendala dan Keputusan
 
 1. **Tidak ada perangkat/emulator Android.** Uji dinamis (storage, pinning, `run-as`) tidak dapat dijalankan. Keputusan: verifikasi lewat review konfigurasi + uji negatif otomatis + build release nyata, dan keterbatasan dicatat eksplisit.

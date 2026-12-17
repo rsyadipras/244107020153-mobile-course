@@ -256,6 +256,10 @@ Workflow: `.github/workflows/flutter-ci-week14.yml`
 
 > Catatan: JDK 21 wajib karena lint AGP 9 memakai API JDK 21 (lihat Kendala #2).
 
+| Run CI terakhir | Hasil |
+| --- | --- |
+| Run `49942447747` — commit `05a25aa` (merge `feat/deployment-monitoring` ke `develop`) | ✅ success |
+
 ### Yang dapat diverifikasi dari repo
 
 - `test/beta_feedback_test.dart` — membuktikan event `beta_feedback_sent` dikirim dengan `{screen_name: 'home', rating: 4}` dan tombol kirim nonaktif sebelum rating dipilih.

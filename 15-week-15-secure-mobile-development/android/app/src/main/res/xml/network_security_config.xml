@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Semua koneksi aplikasi wajib HTTPS/TLS:
+  - cleartext (HTTP) ditolak untuk semua domain;
+  - hanya system CA yang dipercaya (CA yang dipasang pengguna tidak otomatis
+    dipercaya, sehingga MITM dengan sertifikat buatan sulit dilakukan);
+  - tidak ada domain yang dikecualikan dari aturan ini.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
